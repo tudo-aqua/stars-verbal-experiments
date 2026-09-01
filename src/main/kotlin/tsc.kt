@@ -23,10 +23,5 @@ import tools.aqua.stars.data.av.dataclasses.TickDataUnitSeconds
 
 val tsc =
     tsc<Actor, TickData, TickDataUnitSeconds, TickDataDifferenceSeconds> {
-      all("") {
-        leaf("Lane Change Maneuver") {
-          condition(condition = isLaneChangeManeuver)
-          monitors { monitor(predicate = didAccelerate) }
-        }
-      }
+      all("") { leaf("Lane Change Maneuver") { monitors { monitor(predicate = laneChange) } } }
     }
