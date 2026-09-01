@@ -15,6 +15,8 @@
  * limitations under the License.
  */
 
+package tools.aqua.stars.verbal.experiments
+
 import tools.aqua.stars.core.evaluation.Predicate.Companion.predicate
 import tools.aqua.stars.data.av.dataclasses.TickData
 

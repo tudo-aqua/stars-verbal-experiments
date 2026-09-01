@@ -15,6 +15,8 @@
  * limitations under the License.
  */
 
+package tools.aqua.stars.verbal.experiments
+
 import tools.aqua.stars.core.evaluation.Predicate.Companion.predicate
 import tools.aqua.stars.data.av.dataclasses.TickData
 import tools.aqua.stars.logic.kcmftbl.firstorder.bind
@@ -54,9 +56,7 @@ val laneChange =
                                             next(tick) { tick ->
                                               until(tick, phi1 = TEM) {
                                                 bind(tick.currentTickUnit.tickSeconds) { tep ->
-                                                  TEP(tick) and
-                                                      (tep >= tem) and
-                                                      (tep < tem + 0.5)
+                                                  TEP(tick) and (tep >= tem) and (tep < tem + 0.5)
                                                 }
                                               }
                                             }
