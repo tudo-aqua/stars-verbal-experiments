@@ -27,14 +27,16 @@ version = "1.0"
 
 repositories { mavenCentral() }
 
-var starsVersion = "2.1"
-
 dependencies {
-  implementation("tools.aqua:stars-core:$starsVersion")
-  implementation("tools.aqua:stars-logic-kcmftbl:$starsVersion")
-  implementation("tools.aqua:stars-data-av:$starsVersion")
-  implementation("tools.aqua:stars-importer-carla:$starsVersion")
+  implementation("tools.aqua:stars-core")
+  implementation("tools.aqua:stars-logic-kcmftbl")
+  implementation("tools.aqua:stars-data-av")
+  implementation("tools.aqua:stars-importer-carla")
+  testImplementation(testFixtures("tools.aqua:stars-core"))
+  testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
+
+tasks.test { useJUnitPlatform() }
 
 spotless {
   kotlin {
