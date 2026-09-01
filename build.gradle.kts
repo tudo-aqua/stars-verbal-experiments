@@ -32,6 +32,8 @@ dependencies {
   implementation("tools.aqua:stars-logic-kcmftbl")
   implementation("tools.aqua:stars-data-av")
   implementation("tools.aqua:stars-importer-carla")
+  testImplementation(testFixtures("tools.aqua:stars-core"))
+  testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.test { useJUnitPlatform() }
@@ -53,6 +55,6 @@ spotless {
   }
 }
 
-application { mainClass.set("tools.aqua.stars.verbal.experiments.Experiment") }
+application { mainClass.set("tools.aqua.stars.verbal.experiments.ExperimentKt") }
 
 kotlin { jvmToolchain(25) }
