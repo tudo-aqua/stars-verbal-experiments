@@ -32,8 +32,6 @@ dependencies {
   implementation("tools.aqua:stars-logic-kcmftbl")
   implementation("tools.aqua:stars-data-av")
   implementation("tools.aqua:stars-importer-carla")
-  testImplementation(testFixtures("tools.aqua:stars-core"))
-  testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.test { useJUnitPlatform() }
