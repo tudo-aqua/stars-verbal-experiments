@@ -25,12 +25,6 @@ import tools.aqua.stars.data.av.dataclasses.TickDataUnitSeconds
 
 val tsc =
     tsc<Actor, TickData, TickDataUnitSeconds, TickDataDifferenceSeconds> {
-      any("Blinker") {
-        leaf("Left Blinker Eventually On") { condition(leftBlinkerEventuallyOn) }
-        leaf("Right Blinker Eventually On") { condition(rightBlinkerEventuallyOn) }
-        leaf("Crossed Lane Marking") { condition(crossedLaneMarking) }
-        leaf("Drives Fast") { condition(drivesFast) }
-        leaf("Steers Left") { condition(steersLeft) }
-        leaf("Steers Right") { condition(steersRight) }
-      }
+      all("") { leaf("") { condition(laneChange) } }
+      //      monitors { monitor("Lane Change", laneChange) }
     }
