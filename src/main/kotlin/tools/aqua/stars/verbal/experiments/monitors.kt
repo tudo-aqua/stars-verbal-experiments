@@ -30,7 +30,7 @@ import tools.aqua.stars.logic.kcmftbl.future.next
 import tools.aqua.stars.logic.kcmftbl.future.until
 
 val TSP: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
-  tick.ego.leftBlinker // &&
+  tick.ego.leftBlinker &&
   (abs(tick.ego.steeringAngle) < 0.01) &&
       (tick.ego.lane == lane1) &&
       (lane1.leftLaneMarking?.markingType == LaneMarkingType.Broken) &&
