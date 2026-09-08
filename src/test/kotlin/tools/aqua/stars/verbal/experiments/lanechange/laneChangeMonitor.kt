@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-package tools.aqua.stars.verbal.experiments
+package tools.aqua.stars.verbal.experiments.lanechange
 
 import kotlin.math.abs
 import tools.aqua.stars.core.evaluation.Predicate.Companion.predicate
@@ -29,10 +29,10 @@ import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
 import tools.aqua.stars.logic.kcmftbl.future.until
 
-val TSP: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
+private val TSP: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
   tick.ego.leftBlinker &&
-  (abs(tick.ego.steeringAngle) < 0.01) &&
-      (tick.ego.lane == lane1) &&
+      (abs(tick.ego.steeringAngle) < 0.01) &&
+      (tick.ego.lane.laneId == lane1.laneId) &&
       (lane1.leftLaneMarking?.markingType == LaneMarkingType.Broken) &&
       (lane2.rightLaneMarking?.markingType == LaneMarkingType.Broken) &&
       (tick.vehicles.none {
@@ -42,10 +42,10 @@ val TSP: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
       })
 }
 
-val TLM: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
+private val TLM: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
   tick.ego.leftBlinker &&
       (tick.ego.steeringAngle < 0.01) &&
-      (tick.ego.lane == lane1) &&
+      (tick.ego.lane.laneId == lane1.laneId) &&
       (lane1.leftLaneMarking?.markingType == LaneMarkingType.Broken) &&
       (lane2.rightLaneMarking?.markingType == LaneMarkingType.Broken) &&
       (tick.vehicles.none {
@@ -55,7 +55,7 @@ val TLM: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
       })
 }
 
-val TSM: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
+private val TSM: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
   tick.ego.leftBlinker &&
       tick.ego.laneMarkingContacts.isNotEmpty() &&
       tick.ego.laneMarkingContacts.any {
@@ -64,48 +64,62 @@ val TSM: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
       }
 }
 
-val TEM: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
-  tick.ego.leftBlinker && tick.ego.lane == lane2 && tick.ego.laneMarkingContacts.isEmpty()
+private val TEM: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
+  tick.ego.leftBlinker && tick.ego.lane.laneId == lane2.laneId && tick.ego.laneMarkingContacts.isEmpty()
 }
 
-val TEP: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
-  !tick.ego.leftBlinker && tick.ego.lane == lane2
+private val TEP: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
+  !tick.ego.leftBlinker && tick.ego.lane.laneId == lane2.laneId
 }
 
-val laneChange =
+val laneChangeMonitor =
     predicate<TickData>("laneChange") { tick ->
       exists(tick.ego.lane.road.lanes) { lane1 ->
         exists(tick.ego.lane.road.lanes) { lane2 ->
-          (lane2 == lane1.leftLane?.lane) and
+          (lane2.laneId == lane1.leftLane?.lane?.laneId) &&
               eventually(tick) { tick ->
                 bind(tick.currentTickUnit.tickSeconds) { tsp ->
-                  TSP(tick, lane1, lane2) and
+                  TSP(tick, lane1, lane2) &&
                       next(tick) { tick ->
                         until(tick, phi1 = { tick -> TSP(tick, lane1, lane2) }) { tick ->
                           bind(tick.currentTickUnit.tickSeconds) { tlm ->
-                            TLM(tick, lane1, lane2) and
-                                (tlm > tsp + 1.0) and
-                                (tlm < Double.MAX_VALUE) and
+                            TLM(tick, lane1, lane2) &&
+                                (tlm > tsp + 1.0) &&
+                                (tlm < Double.MAX_VALUE) &&
                                 next(tick) { tick ->
                                   until(tick, phi1 = { tick -> TLM(tick, lane1, lane2) }) { tick ->
                                     bind(tick.currentTickUnit.tickSeconds) { tsm ->
-                                      TSM(tick, lane1, lane2) and
-                                          (tsm > tsp + 3.0) and
-                                          (tsm < tsp + 5) and
+                                      TSM(tick, lane1, lane2) &&
+                                          (tsm > tsp + 3.0) &&
+                                          (tsm < tsp + 5) &&
                                           next(tick) { tick ->
-                                            until(tick, phi1 = { tick -> TSM(tick, lane1, lane2) }) { tick ->
+                                            until(
+                                                tick,
+                                                phi1 = { tick -> TSM(tick, lane1, lane2) },
+                                            ) { tick ->
                                               bind(tick.currentTickUnit.tickSeconds) { tem ->
-                                                TEM(tick, lane1, lane2) and
-                                                    (tem >= tsm) and
-                                                    (tem < tsm + 5) and
+                                                TEM(tick, lane1, lane2) &&
+                                                    (tem >= tsm) &&
+                                                    (tem < tsm + 5) &&
                                                     next(tick) { tick ->
-                                                      until(tick, phi1 = { tick -> TEM(tick, lane1, lane2) }) { tick ->
-                                                        bind(tick.currentTickUnit.tickSeconds) { tep ->
-                                                          TEP(tick, lane1, lane2) and
-                                                              (tep >= tem) and
-                                                              (tep < tem + 0.5) and
+                                                      until(
+                                                          tick,
+                                                          phi1 = { tick ->
+                                                            TEM(tick, lane1, lane2)
+                                                          },
+                                                      ) { tick ->
+                                                        bind(tick.currentTickUnit.tickSeconds) { tep
+                                                          ->
+                                                          TEP(tick, lane1, lane2) &&
+                                                              (tep >= tem) &&
+                                                              (tep < tem + 0.5) &&
                                                               next(tick) { tick ->
-                                                                until(tick, phi1 = { tick -> TEP(tick, lane1, lane2) }) { tick ->
+                                                                until(
+                                                                    tick,
+                                                                    phi1 = { tick ->
+                                                                      TEP(tick, lane1, lane2)
+                                                                    },
+                                                                ) { tick ->
                                                                   true
                                                                 }
                                                               }

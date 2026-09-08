@@ -33,6 +33,7 @@ dependencies {
   implementation("tools.aqua:stars-data-av")
   implementation("tools.aqua:stars-importer-carla")
   testImplementation(testFixtures("tools.aqua:stars-core"))
+  testImplementation(kotlin("test-junit5"))
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
