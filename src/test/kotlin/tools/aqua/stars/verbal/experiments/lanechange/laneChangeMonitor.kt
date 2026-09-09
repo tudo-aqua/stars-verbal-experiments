@@ -23,11 +23,11 @@ import tools.aqua.stars.data.av.dataclasses.ContactSide
 import tools.aqua.stars.data.av.dataclasses.Lane
 import tools.aqua.stars.data.av.dataclasses.LaneMarkingType
 import tools.aqua.stars.data.av.dataclasses.TickData
-import tools.aqua.stars.logic.kcmftbl.firstorder.bind
 import tools.aqua.stars.logic.kcmftbl.firstorder.exists
 import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
 import tools.aqua.stars.logic.kcmftbl.future.until
+import tools.aqua.stars.logic.kcmftbl.misc.freeze
 
 private val TSP: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
   tick.ego.leftBlinker &&
@@ -78,17 +78,17 @@ val laneChangeMonitor =
         exists(tick.ego.lane.road.lanes) { lane2 ->
           (lane2.laneId == lane1.leftLane?.lane?.laneId) &&
               eventually(tick) { tick ->
-                bind(tick.currentTickUnit.tickSeconds) { tsp ->
+                freeze(tick) { tsp ->
                   TSP(tick, lane1, lane2) &&
                       next(tick) { tick ->
                         until(tick, phi1 = { tick -> TSP(tick, lane1, lane2) }) { tick ->
-                          bind(tick.currentTickUnit.tickSeconds) { tlm ->
+                          freeze(tick) { tlm ->
                             TLM(tick, lane1, lane2) &&
                                 (tlm > tsp + 1.0) &&
                                 (tlm < Double.MAX_VALUE) &&
                                 next(tick) { tick ->
                                   until(tick, phi1 = { tick -> TLM(tick, lane1, lane2) }) { tick ->
-                                    bind(tick.currentTickUnit.tickSeconds) { tsm ->
+                                    freeze(tick) { tsm ->
                                       TSM(tick, lane1, lane2) &&
                                           (tsm > tsp + 3.0) &&
                                           (tsm < tsp + 5) &&
@@ -97,7 +97,7 @@ val laneChangeMonitor =
                                                 tick,
                                                 phi1 = { tick -> TSM(tick, lane1, lane2) },
                                             ) { tick ->
-                                              bind(tick.currentTickUnit.tickSeconds) { tem ->
+                                              freeze(tick) { tem ->
                                                 TEM(tick, lane1, lane2) &&
                                                     (tem >= tsm) &&
                                                     (tem < tsm + 5) &&
@@ -108,7 +108,7 @@ val laneChangeMonitor =
                                                             TEM(tick, lane1, lane2)
                                                           },
                                                       ) { tick ->
-                                                        bind(tick.currentTickUnit.tickSeconds) { tep
+                                                        freeze(tick) { tep
                                                           ->
                                                           TEP(tick, lane1, lane2) &&
                                                               (tep >= tem) &&

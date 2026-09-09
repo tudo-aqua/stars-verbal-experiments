@@ -4,11 +4,11 @@ import tools.aqua.stars.core.evaluation.Predicate.Companion.predicate
 import tools.aqua.stars.data.av.dataclasses.Lane
 import tools.aqua.stars.data.av.dataclasses.TickData
 import tools.aqua.stars.data.av.dataclasses.Vehicle
-import tools.aqua.stars.logic.kcmftbl.firstorder.bind
 import tools.aqua.stars.logic.kcmftbl.firstorder.exists
 import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
 import tools.aqua.stars.logic.kcmftbl.future.until
+import tools.aqua.stars.logic.kcmftbl.misc.freeze
 
 
 val T1: (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, other, lane1, lane2 ->
@@ -44,15 +44,15 @@ val gettingOvertakenTrigger =
         exists(tick.ego.lane.road.lanes) { lane2 ->
           (lane2 == lane1.leftLane?.lane) &&
               eventually(tick) { tick ->
-                bind(tick.currentTickUnit.tickSeconds) { t1 ->
+                freeze(tick) { t1 ->
                   T1(tick, other, lane1, lane2) &&
                       next(tick) { tick ->
                         until(tick, phi1 = { tick -> T1(tick, other, lane1, lane2) }) { tick ->
-                          bind(tick.currentTickUnit.tickSeconds) { t2 ->
+                          freeze(tick) { t2 ->
                             T2(tick, other, lane1, lane2) &&
                                 next(tick) { tick ->
                                   until(tick, phi1 = { tick -> T2(tick, other, lane1, lane2) }) { tick ->
-                                    bind(tick.currentTickUnit.tickSeconds) { t3 ->
+                                    freeze(tick) { t3 ->
                                       T3(tick, other, lane1, lane2) &&
                                           next(tick) { tick ->
                                             until(
