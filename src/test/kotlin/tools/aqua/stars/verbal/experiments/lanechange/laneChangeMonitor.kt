@@ -23,18 +23,18 @@ import tools.aqua.stars.data.av.dataclasses.ContactSide
 import tools.aqua.stars.data.av.dataclasses.Lane
 import tools.aqua.stars.data.av.dataclasses.LaneMarkingType
 import tools.aqua.stars.data.av.dataclasses.TickData
-import tools.aqua.stars.logic.kcmftbl.firstorder.exists
+import tools.aqua.stars.logic.kcmftbl.misc.bind
+import tools.aqua.stars.logic.kcmftbl.misc.freeze
 import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
 import tools.aqua.stars.logic.kcmftbl.future.until
-import tools.aqua.stars.logic.kcmftbl.misc.freeze
 
-private val TSP: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
+private val TSP: (TickData, Lane, Lane?) -> Boolean = { tick, lane1, lane2 ->
   tick.ego.leftBlinker &&
       (abs(tick.ego.steeringAngle) < 0.01) &&
       (tick.ego.lane.laneId == lane1.laneId) &&
       (lane1.leftLaneMarking?.markingType == LaneMarkingType.Broken) &&
-      (lane2.rightLaneMarking?.markingType == LaneMarkingType.Broken) &&
+      (lane2?.rightLaneMarking?.markingType == LaneMarkingType.Broken) &&
       (tick.vehicles.none {
         it.lane == lane2 &&
             it.positionOnLane < tick.ego.positionOnLane + 2.0 &&
@@ -42,12 +42,12 @@ private val TSP: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
       })
 }
 
-private val TLM: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
+private val TLM: (TickData, Lane, Lane?) -> Boolean = { tick, lane1, lane2 ->
   tick.ego.leftBlinker &&
       (tick.ego.steeringAngle < 0.01) &&
       (tick.ego.lane.laneId == lane1.laneId) &&
       (lane1.leftLaneMarking?.markingType == LaneMarkingType.Broken) &&
-      (lane2.rightLaneMarking?.markingType == LaneMarkingType.Broken) &&
+      (lane2?.rightLaneMarking?.markingType == LaneMarkingType.Broken) &&
       (tick.vehicles.none {
         it.lane == lane2 &&
             it.positionOnLane < tick.ego.positionOnLane + 2.0 &&
@@ -55,88 +55,78 @@ private val TLM: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
       })
 }
 
-private val TSM: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
+private val TSM: (TickData, Lane, Lane?) -> Boolean = { tick, lane1, lane2 ->
   tick.ego.leftBlinker &&
       tick.ego.laneMarkingContacts.isNotEmpty() &&
       tick.ego.laneMarkingContacts.any {
         (it.laneId == lane1.laneId && it.side == ContactSide.LEFT) ||
-            (it.laneId == lane2.laneId && it.side == ContactSide.RIGHT)
+            (it.laneId == lane2?.laneId && it.side == ContactSide.RIGHT)
       }
 }
 
-private val TEM: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
-  tick.ego.leftBlinker && tick.ego.lane.laneId == lane2.laneId && tick.ego.laneMarkingContacts.isEmpty()
+private val TEM: (TickData, Lane, Lane?) -> Boolean = { tick, lane1, lane2 ->
+  tick.ego.leftBlinker &&
+      tick.ego.lane.laneId == lane2?.laneId &&
+      tick.ego.laneMarkingContacts.isEmpty()
 }
 
-private val TEP: (TickData, Lane, Lane) -> Boolean = { tick, lane1, lane2 ->
-  !tick.ego.leftBlinker && tick.ego.lane.laneId == lane2.laneId
+private val TEP: (TickData, Lane, Lane?) -> Boolean = { tick, lane1, lane2 ->
+  !tick.ego.leftBlinker && tick.ego.lane.laneId == lane2?.laneId
 }
 
 val laneChangeMonitor =
     predicate<TickData>("laneChange") { tick ->
-      exists(tick.ego.lane.road.lanes) { lane1 ->
-        exists(tick.ego.lane.road.lanes) { lane2 ->
-          (lane2.laneId == lane1.leftLane?.lane?.laneId) &&
-              eventually(tick) { tick ->
-                freeze(tick) { tsp ->
-                  TSP(tick, lane1, lane2) &&
-                      next(tick) { tick ->
-                        until(tick, phi1 = { tick -> TSP(tick, lane1, lane2) }) { tick ->
-                          freeze(tick) { tlm ->
-                            TLM(tick, lane1, lane2) &&
-                                (tlm > tsp + 1.0) &&
-                                (tlm < Double.MAX_VALUE) &&
-                                next(tick) { tick ->
-                                  until(tick, phi1 = { tick -> TLM(tick, lane1, lane2) }) { tick ->
-                                    freeze(tick) { tsm ->
-                                      TSM(tick, lane1, lane2) &&
-                                          (tsm > tsp + 3.0) &&
-                                          (tsm < tsp + 5) &&
-                                          next(tick) { tick ->
-                                            until(
-                                                tick,
-                                                phi1 = { tick -> TSM(tick, lane1, lane2) },
-                                            ) { tick ->
-                                              freeze(tick) { tem ->
-                                                TEM(tick, lane1, lane2) &&
-                                                    (tem >= tsm) &&
-                                                    (tem < tsm + 5) &&
-                                                    next(tick) { tick ->
-                                                      until(
-                                                          tick,
-                                                          phi1 = { tick ->
-                                                            TEM(tick, lane1, lane2)
-                                                          },
-                                                      ) { tick ->
-                                                        freeze(tick) { tep
-                                                          ->
-                                                          TEP(tick, lane1, lane2) &&
-                                                              (tep >= tem) &&
-                                                              (tep < tem + 0.5) &&
-                                                              next(tick) { tick ->
-                                                                until(
-                                                                    tick,
-                                                                    phi1 = { tick ->
-                                                                      TEP(tick, lane1, lane2)
-                                                                    },
-                                                                ) { tick ->
-                                                                  true
-                                                                }
-                                                              }
-                                                        }
-                                                      }
+      eventually(tick) { tick ->
+        bind(tick.ego.lane) { lane1 ->
+          bind(tick.ego.lane.leftLane?.lane) { lane2 ->
+            freeze(tick) { tsp ->
+              TSP(tick, lane1, lane2) &&
+                  next(tick) { tick ->
+                    until(tick, phi1 = { tick -> TSP(tick, lane1, lane2) }) { tick ->
+                      freeze(tick) { tlm ->
+                        TLM(tick, lane1, lane2) &&
+                            (tlm > tsp + 1) &&
+                            (tlm < Double.MAX_VALUE) &&
+                            next(tick) { tick ->
+                              until(tick, phi1 = { tick -> TLM(tick, lane1, lane2) }) { tick ->
+                                freeze(tick) { tsm ->
+                                  TSM(tick, lane1, lane2) &&
+                                      (tsm > tsp + 3) &&
+                                      (tsm < tsp + 5) &&
+                                      next(tick) { tick ->
+                                        until(
+                                            tick,
+                                            phi1 = { tick -> TSM(tick, lane1, lane2) },
+                                        ) { tick ->
+                                          freeze(tick) { tem ->
+                                            TEM(tick, lane1, lane2) &&
+                                                (tem >= tsm) &&
+                                                (tem < tsm + 5) &&
+                                                next(tick) { tick ->
+                                                  until(tick, phi1 = { tick -> TEM(tick, lane1, lane2) }) { tick ->
+                                                    freeze(tick) { tep ->
+                                                      TEP(tick, lane1, lane2) &&
+                                                          (tep >= tem) &&
+                                                          (tep < tem + 0.5) &&
+                                                          next(tick) { tick ->
+                                                            until(tick, phi1 = { tick -> TEP(tick, lane1, lane2) }) { tick ->
+                                                              true
+                                                            }
+                                                          }
                                                     }
-                                              }
-                                            }
+                                                  }
+                                                }
                                           }
-                                    }
-                                  }
+                                        }
+                                      }
                                 }
-                          }
-                        }
+                              }
+                            }
                       }
-                }
-              }
+                    }
+                  }
+            }
+          }
         }
       }
     }

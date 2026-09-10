@@ -1,3 +1,20 @@
+/*
+ * Copyright 2026 The STARS VeRBAL Experiments Authors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package tools.aqua.stars.verbal.experiments.gettingovertaken
 
 import tools.aqua.stars.core.evaluation.Predicate.Companion.predicate
@@ -8,70 +25,71 @@ import tools.aqua.stars.logic.kcmftbl.firstorder.exists
 import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
 import tools.aqua.stars.logic.kcmftbl.future.until
+import tools.aqua.stars.logic.kcmftbl.misc.bind
 import tools.aqua.stars.logic.kcmftbl.misc.freeze
 
-
-val M1: (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, other, lane1, lane2 ->
+val M1: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
   val otherVehicle = tick.vehicles.first { it.id == other.id }
 
-  tick.ego.lane == lane1 &&
-      otherVehicle.lane == lane2 &&
+  tick.ego.lane.laneId == lane1.laneId &&
+      otherVehicle.lane.laneId == lane2?.laneId &&
       otherVehicle.boundingBox.toBoundingBox2D().isBehindOf(tick.ego.boundingBox.toBoundingBox2D())
 }
 
-val M2: (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, other, lane1, lane2 ->
+val M2: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
   val otherVehicle = tick.vehicles.first { it.id == other.id }
 
-  tick.ego.lane == lane1 &&
-      otherVehicle.lane == lane2 &&
+  tick.ego.lane.laneId == lane1.laneId &&
+      otherVehicle.lane.laneId == lane2?.laneId &&
       otherVehicle.boundingBox
-        .toBoundingBox2D()
-        .isParallelTo(tick.ego.boundingBox.toBoundingBox2D()) &&
+          .toBoundingBox2D()
+          .isParallelTo(tick.ego.boundingBox.toBoundingBox2D()) &&
       tick.ego.acceleration.magnitude() == 0.0
 }
 
-val M3: (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, other, lane1, lane2 ->
+val M3: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
   val otherVehicle = tick.vehicles.first { it.id == other.id }
 
-  tick.ego.lane == lane1 &&
-      otherVehicle.lane == lane2 &&
+  tick.ego.lane.laneId == lane1.laneId &&
+      otherVehicle.lane.laneId == lane2?.laneId &&
       otherVehicle.boundingBox.toBoundingBox2D().isInFrontOf(tick.ego.boundingBox.toBoundingBox2D())
 }
 
 val gettingOvertakenMonitor =
-  predicate<TickData>("gettingOvertaken") { tick ->
-    exists(tick.vehicles) { other ->
-      exists(tick.ego.lane.road.lanes) { lane1 ->
-        exists(tick.ego.lane.road.lanes) { lane2 ->
-          (lane2 == lane1.leftLane?.lane) &&
-              eventually(tick) { tick ->
-                freeze(tick) { t1 ->
-                  T1(tick, other, lane1, lane2) &&
-                      next(tick) { tick ->
-                        until(tick, phi1 = { tick -> T1(tick, other, lane1, lane2) }) { tick ->
-                          freeze(tick) { t2 ->
-                            T2(tick, other, lane1, lane2) &&
-                                next(tick) { tick ->
-                                  until(tick, phi1 = { tick -> T2(tick, other, lane1, lane2) }) { tick ->
-                                    freeze(tick) { t3 ->
-                                      T3(tick, other, lane1, lane2) &&
-                                          next(tick) { tick ->
-                                            until(
-                                              tick,
-                                              phi1 = { tick -> T3(tick, other, lane1, lane2) },
-                                            ) { tick ->
-                                              true
+    predicate<TickData>("gettingOvertaken") { tick ->
+      exists(tick.vehicles) { other ->
+        other != tick.ego &&
+            eventually(tick) { tick ->
+              bind(tick.ego.lane) { lane1 ->
+                bind(tick.ego.lane.leftLane?.lane) { lane2 ->
+                  freeze(tick) { t1 ->
+                    T1(tick, other, lane1, lane2) &&
+                        next(tick) { tick ->
+                          until(tick, phi1 = { tick -> T1(tick, other, lane1, lane2) }) { tick ->
+                            freeze(tick) { t2 ->
+                              T2(tick, other, lane1, lane2) &&
+                                  next(tick) { tick ->
+                                    until(tick, phi1 = { tick -> T2(tick, other, lane1, lane2) }) {
+                                        tick ->
+                                      freeze(tick) { t3 ->
+                                        T3(tick, other, lane1, lane2) &&
+                                            next(tick) { tick ->
+                                              until(
+                                                  tick,
+                                                  phi1 = { tick -> T3(tick, other, lane1, lane2) },
+                                              ) { tick ->
+                                                true
+                                              }
                                             }
-                                          }
+                                      }
                                     }
                                   }
-                                }
+                            }
                           }
                         }
-                      }
+                  }
                 }
               }
-        }
+            }
       }
     }
-  }

@@ -25,31 +25,32 @@ import tools.aqua.stars.logic.kcmftbl.firstorder.exists
 import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
 import tools.aqua.stars.logic.kcmftbl.future.until
+import tools.aqua.stars.logic.kcmftbl.misc.bind
 import tools.aqua.stars.logic.kcmftbl.misc.freeze
 
-val T1: (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, other, lane1, lane2 ->
+val T1: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
   val otherVehicle = tick.vehicles.first { it.id == other.id }
 
   tick.ego.lane.laneId == lane1.laneId &&
-      otherVehicle.lane.laneId == lane2.laneId &&
+      otherVehicle.lane.laneId == lane2?.laneId &&
       otherVehicle.boundingBox.toBoundingBox2D().isInFrontOf(tick.ego.boundingBox.toBoundingBox2D())
 }
 
-val T2: (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, other, lane1, lane2 ->
+val T2: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
   val otherVehicle = tick.vehicles.first { it.id == other.id }
 
   tick.ego.lane.laneId == lane1.laneId &&
-      otherVehicle.lane.laneId == lane2.laneId &&
+      otherVehicle.lane.laneId == lane2?.laneId &&
       otherVehicle.boundingBox
           .toBoundingBox2D()
           .isParallelTo(tick.ego.boundingBox.toBoundingBox2D())
 }
 
-val T3: (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, other, lane1, lane2 ->
+val T3: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
   val otherVehicle = tick.vehicles.first { it.id == other.id }
 
   tick.ego.lane.laneId == lane1.laneId &&
-      otherVehicle.lane.laneId == lane2.laneId &&
+      otherVehicle.lane.laneId == lane2?.laneId &&
       otherVehicle.boundingBox.toBoundingBox2D().isBehindOf(tick.ego.boundingBox.toBoundingBox2D())
 }
 
@@ -57,10 +58,9 @@ val overtakingRightTrigger =
     predicate<TickData>("overtakingRight") { tick ->
       exists(tick.vehicles) { other ->
         other != tick.ego &&
-        exists(tick.ego.lane.road.lanes) { lane1 ->
-          exists(tick.ego.lane.road.lanes) { lane2 ->
-            (lane2.laneId == lane1.leftLane?.lane?.laneId) &&
-                eventually(tick) { tick ->
+            eventually(tick) { tick ->
+              bind(tick.ego.lane) { lane1 ->
+                bind(tick.ego.lane.leftLane?.lane) { lane2 ->
                   freeze(tick) { t1 ->
                     T1(tick, other, lane1, lane2) &&
                         next(tick) { tick ->
@@ -87,10 +87,7 @@ val overtakingRightTrigger =
                         }
                   }
                 }
-          }
-        }
+              }
+            }
       }
     }
-
-
-

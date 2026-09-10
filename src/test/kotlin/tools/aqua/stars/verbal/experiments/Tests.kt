@@ -62,16 +62,20 @@ class Tests {
     )
   }
 
-  /** Recording 2: Lane changed but lane marking was touched again before deactivating flasher. Expected: FAIL */
+  /**
+   * Recording 2: Lane changed but lane marking was touched again before deactivating flasher.
+   * Expected: FAIL
+   */
   @Test
   fun `test lane change 3`() {
     runTest(
-      simulationRun = "dynamic_data_lane_change_3",
-      trigger = laneChangeTrigger,
-      monitor = laneChangeMonitor,
-      expected = false,
+        simulationRun = "dynamic_data_lane_change_3",
+        trigger = laneChangeTrigger,
+        monitor = laneChangeMonitor,
+        expected = false,
     )
   }
+
   // endregion
 
   // region Overtaking on the right
@@ -96,6 +100,7 @@ class Tests {
         expected = false,
     )
   }
+
   // endregion
 
   // region Getting overtaken
@@ -103,12 +108,13 @@ class Tests {
   @Test
   fun `test Getting overtaken 1`() {
     runTest(
-      simulationRun = "dynamic_data_getting_overtaken_1",
-      trigger = gettingOvertakenTrigger,
-      monitor = gettingOvertakenMonitor,
-      expected = true,
+        simulationRun = "dynamic_data_getting_overtaken_1",
+        trigger = gettingOvertakenTrigger,
+        monitor = gettingOvertakenMonitor,
+        expected = true,
     )
   }
+
   // endregion
 
   private fun runTest(

@@ -41,7 +41,9 @@ tasks.test { useJUnitPlatform() }
 
 spotless {
   kotlin {
-    targetExclude("src/main/kotlin/tools/aqua/stars/verbal/experiments/monitors.kt")
+    targetExclude(
+        "src/test/kotlin/tools/aqua/stars/verbal/experiments/lanechange/laneChangeMonitor.kt"
+    )
     licenseHeaderFile(rootProject.file("contrib/license-header.template.kt")).also {
       it.updateYearWithLatest(true)
     }
