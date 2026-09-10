@@ -24,6 +24,8 @@ import kotlin.test.assertTrue
 import tools.aqua.stars.core.evaluation.Predicate
 import tools.aqua.stars.data.av.dataclasses.TickData
 import tools.aqua.stars.importer.carla.loadTicks
+import tools.aqua.stars.verbal.experiments.emergencylane.emergencyLaneMonitor
+import tools.aqua.stars.verbal.experiments.emergencylane.emergencyLaneTrigger
 import tools.aqua.stars.verbal.experiments.gettingovertaken.gettingOvertakenMonitor
 import tools.aqua.stars.verbal.experiments.gettingovertaken.gettingOvertakenTrigger
 import tools.aqua.stars.verbal.experiments.lanechange.laneChangeMonitor
@@ -117,6 +119,18 @@ class Tests {
 
   // endregion
 
+  // region Emergency lane
+  @Test
+  fun `test Emergency lane 1`() {
+    runTest(
+        simulationRun = "dynamic_data_emergency_lane_1",
+        trigger = emergencyLaneTrigger,
+        monitor = emergencyLaneMonitor,
+        expected = true,
+    )
+  }
+
+  // endregion
   private fun runTest(
       simulationRun: String,
       trigger: Predicate<TickData>,
