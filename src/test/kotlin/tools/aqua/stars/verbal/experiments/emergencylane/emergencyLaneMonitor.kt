@@ -25,9 +25,9 @@ import tools.aqua.stars.logic.kcmftbl.future.next
 import tools.aqua.stars.logic.kcmftbl.future.until
 import tools.aqua.stars.logic.kcmftbl.misc.freeze
 
-val M1: (TickData) -> Boolean = { tick -> tick.ego.effVelocityInKmPH > 10 }
+private val M1: (TickData) -> Boolean = { tick -> tick.ego.effVelocityInKmPH > 10 }
 
-val M2: (TickData) -> Boolean = { tick ->
+private val M2: (TickData) -> Boolean = { tick ->
   tick.ego.effVelocityInKmPH <= 10 &&
       tick.ego.laneMarkingContacts.any {
         it.laneId == tick.ego.lane.laneId && it.side == ContactSide.LEFT

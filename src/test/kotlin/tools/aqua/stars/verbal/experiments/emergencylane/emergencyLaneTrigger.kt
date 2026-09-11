@@ -22,7 +22,7 @@ import tools.aqua.stars.data.av.dataclasses.TickData
 import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.misc.freeze
 
-val T1: (TickData) -> Boolean = { tick -> tick.ego.effVelocityInKmPH > 10 }
+private val T1: (TickData) -> Boolean = { tick -> tick.ego.effVelocityInKmPH <= 10 }
 
 val emergencyLaneTrigger =
     predicate<TickData>("emergencyLane") { tick ->
