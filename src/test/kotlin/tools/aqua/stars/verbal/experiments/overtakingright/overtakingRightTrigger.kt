@@ -68,7 +68,8 @@ val overtakingRightTrigger =
                             freeze(tick) { t2 ->
                               T2(tick, other, lane1, lane2) &&
                                   next(tick) { tick ->
-                                    until(tick, phi1 = { tick -> T2(tick, other, lane1, lane2) }) { tick ->
+                                    until(tick, phi1 = { tick -> T2(tick, other, lane1, lane2) }) {
+                                        tick ->
                                       freeze(tick) { t3 ->
                                         T3(tick, other, lane1, lane2) &&
                                             next(tick) { tick ->

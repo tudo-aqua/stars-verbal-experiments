@@ -26,9 +26,5 @@ private val T1: (TickData) -> Boolean = { tick -> tick.ego.effVelocityInKmPH <= 
 
 val emergencyLaneTrigger =
     predicate<TickData>("emergencyLane") { tick ->
-      eventually(tick) { tick ->
-        freeze(tick) { t1 ->
-          T1(tick)
-        }
-      }
+      eventually(tick) { tick -> freeze(tick) { t1 -> T1(tick) } }
     }

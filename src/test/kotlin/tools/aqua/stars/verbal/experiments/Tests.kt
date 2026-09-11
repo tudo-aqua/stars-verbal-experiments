@@ -35,9 +35,7 @@ import tools.aqua.stars.verbal.experiments.overtakingastruck.overtakingAsTruckTr
 import tools.aqua.stars.verbal.experiments.overtakingright.overtakingRightMonitor
 import tools.aqua.stars.verbal.experiments.overtakingright.overtakingRightTrigger
 
-/**
- * Directory holding the manually-labeled CARLA recordings.
- */
+/** Directory holding the manually-labeled CARLA recordings. */
 const val INPUT_DIRECTORY = "/home/dominik/Nextcloud/Uni/VeRBAL CARLA recordings/"
 
 class Tests {
@@ -103,14 +101,17 @@ class Tests {
     )
   }
 
-  /** Recording 3: Changing lane and overtaking a vehicle on the right lane in slow moving traffic. Expected: SUCCESS */
+  /**
+   * Recording 3: Changing lane and overtaking a vehicle on the right lane in slow moving traffic.
+   * Expected: SUCCESS
+   */
   @Test
   fun `test Overtaking on the right 3`() {
     runTest(
-      simulationRun = "overtaking_right_3",
-      trigger = overtakingRightTrigger,
-      monitor = overtakingRightMonitor,
-      expected = true,
+        simulationRun = "overtaking_right_3",
+        trigger = overtakingRightTrigger,
+        monitor = overtakingRightMonitor,
+        expected = true,
     )
   }
 
@@ -118,10 +119,10 @@ class Tests {
   @Test
   fun `test Overtaking on the right 4`() {
     runTest(
-      simulationRun = "overtaking_right_4",
-      trigger = overtakingRightTrigger,
-      monitor = overtakingRightMonitor,
-      expected = true,
+        simulationRun = "overtaking_right_4",
+        trigger = overtakingRightTrigger,
+        monitor = overtakingRightMonitor,
+        expected = true,
     )
   }
 
@@ -143,10 +144,10 @@ class Tests {
   @Test
   fun `test Getting overtaken 2`() {
     runTest(
-      simulationRun = "getting_overtaken_2",
-      trigger = gettingOvertakenTrigger,
-      monitor = gettingOvertakenMonitor,
-      expected = true,
+        simulationRun = "getting_overtaken_2",
+        trigger = gettingOvertakenTrigger,
+        monitor = gettingOvertakenMonitor,
+        expected = true,
     )
   }
 
@@ -154,10 +155,10 @@ class Tests {
   @Test
   fun `test Getting overtaken 3`() {
     runTest(
-      simulationRun = "getting_overtaken_3",
-      trigger = gettingOvertakenTrigger,
-      monitor = gettingOvertakenMonitor,
-      expected = true,
+        simulationRun = "getting_overtaken_3",
+        trigger = gettingOvertakenTrigger,
+        monitor = gettingOvertakenMonitor,
+        expected = true,
     )
   }
 
@@ -165,12 +166,13 @@ class Tests {
   @Test
   fun `test Getting overtaken 4`() {
     runTest(
-      simulationRun = "getting_overtaken_4",
-      trigger = gettingOvertakenTrigger,
-      monitor = gettingOvertakenMonitor,
-      expected = false,
+        simulationRun = "getting_overtaken_4",
+        trigger = gettingOvertakenTrigger,
+        monitor = gettingOvertakenMonitor,
+        expected = false,
     )
   }
+
   // endregion
 
   // region Emergency lane
@@ -189,10 +191,10 @@ class Tests {
   @Test
   fun `test Emergency lane 2`() {
     runTest(
-      simulationRun = "emergency_lane_2",
-      trigger = emergencyLaneTrigger,
-      monitor = emergencyLaneMonitor,
-      expected = false,
+        simulationRun = "emergency_lane_2",
+        trigger = emergencyLaneTrigger,
+        monitor = emergencyLaneMonitor,
+        expected = false,
     )
   }
 
@@ -200,30 +202,37 @@ class Tests {
   @Test
   fun `test Emergency lane 3`() {
     runTest(
-      simulationRun = "emergency_lane_3",
-      trigger = emergencyLaneTrigger,
-      monitor = emergencyLaneMonitor,
-      expected = false,
+        simulationRun = "emergency_lane_3",
+        trigger = emergencyLaneTrigger,
+        monitor = emergencyLaneMonitor,
+        expected = false,
     )
   }
+
   // endregion
 
   // region Overtaking as a truck
   /** Recording 1: Overtaking as a truck. Expected: SUCCESS */
   @Test
   fun `test Overtaking as a truck 1`() {
-    val tick = loadTicks(
-      mapDataFile = Path("${INPUT_DIRECTORY}/static_data_Town04.zip"),
-      dynamicDataFile = Path("${INPUT_DIRECTORY}/overtaking_as_truck_1/dynamic_data_overtaking_as_truck_1.zip"),
-      bufferSize = -1,
-    )
-      .first().forward().toList()[560]
+    val tick =
+        loadTicks(
+                mapDataFile = Path("${INPUT_DIRECTORY}/static_data_Town04.zip"),
+                dynamicDataFile =
+                    Path(
+                        "${INPUT_DIRECTORY}/overtaking_as_truck_1/dynamic_data_overtaking_as_truck_1.zip"
+                    ),
+                bufferSize = -1,
+            )
+            .first()
+            .forward()
+            .toList()[560]
 
     runTest(
-      simulationRun = "overtaking_as_truck_1",
-      trigger = overtakingAsTruckTrigger,
-      monitor = overtakingAsTruckMonitor,
-      expected = false,
+        simulationRun = "overtaking_as_truck_1",
+        trigger = overtakingAsTruckTrigger,
+        monitor = overtakingAsTruckMonitor,
+        expected = false,
     )
   }
 
@@ -231,10 +240,10 @@ class Tests {
   @Test
   fun `test Overtaking as a truck 2`() {
     runTest(
-      simulationRun = "overtaking_as_truck_2",
-      trigger = overtakingAsTruckTrigger,
-      monitor = overtakingAsTruckMonitor,
-      expected = false,
+        simulationRun = "overtaking_as_truck_2",
+        trigger = overtakingAsTruckTrigger,
+        monitor = overtakingAsTruckMonitor,
+        expected = false,
     )
   }
 
@@ -242,12 +251,13 @@ class Tests {
   @Test
   fun `test Overtaking as a truck 3`() {
     runTest(
-      simulationRun = "overtaking_as_truck_3",
-      trigger = overtakingAsTruckTrigger,
-      monitor = overtakingAsTruckMonitor,
-      expected = false,
+        simulationRun = "overtaking_as_truck_3",
+        trigger = overtakingAsTruckTrigger,
+        monitor = overtakingAsTruckMonitor,
+        expected = false,
     )
   }
+
   // endregion
 
   // region Helpers
@@ -259,12 +269,15 @@ class Tests {
   ) =
       loadTicks(
               mapDataFile = Path("${INPUT_DIRECTORY}/static_data_Town04.zip"),
-              dynamicDataFile = Path("${INPUT_DIRECTORY}/${simulationRun}/dynamic_data_${simulationRun}.zip"),
+              dynamicDataFile =
+                  Path("${INPUT_DIRECTORY}/${simulationRun}/dynamic_data_${simulationRun}.zip"),
               bufferSize = -1,
           )
           .first()
           .let { tick ->
-            print("Evaluating $simulationRun with trigger ${trigger.name} and monitor ${monitor.name}. Expected: $expected")
+            print(
+                "Evaluating $simulationRun with trigger ${trigger.name} and monitor ${monitor.name}. Expected: $expected"
+            )
             assertTrue(trigger.holds(tick), "Trigger did not hold")
             assertEquals(expected, monitor.holds(tick))
           }

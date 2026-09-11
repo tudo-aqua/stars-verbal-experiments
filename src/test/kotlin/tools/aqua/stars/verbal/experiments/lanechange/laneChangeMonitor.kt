@@ -23,11 +23,11 @@ import tools.aqua.stars.data.av.dataclasses.ContactSide
 import tools.aqua.stars.data.av.dataclasses.Lane
 import tools.aqua.stars.data.av.dataclasses.LaneMarkingType
 import tools.aqua.stars.data.av.dataclasses.TickData
-import tools.aqua.stars.logic.kcmftbl.misc.bind
-import tools.aqua.stars.logic.kcmftbl.misc.freeze
 import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
 import tools.aqua.stars.logic.kcmftbl.future.until
+import tools.aqua.stars.logic.kcmftbl.misc.bind
+import tools.aqua.stars.logic.kcmftbl.misc.freeze
 
 private val TSP: (TickData, Lane, Lane?) -> Boolean = { tick, lane1, lane2 ->
   tick.ego.leftBlinker &&
@@ -103,13 +103,21 @@ val laneChangeMonitor =
                                                 (tem >= tsm) &&
                                                 (tem < tsm + 5) &&
                                                 next(tick) { tick ->
-                                                  until(tick, phi1 = { tick -> TEM(tick, lane1, lane2) }) { tick ->
+                                                  until(
+                                                      tick,
+                                                      phi1 = { tick -> TEM(tick, lane1, lane2) },
+                                                  ) { tick ->
                                                     freeze(tick) { tep ->
                                                       TEP(tick, lane1, lane2) &&
                                                           (tep >= tem) &&
                                                           (tep < tem + 0.5) &&
                                                           next(tick) { tick ->
-                                                            until(tick, phi1 = { tick -> TEP(tick, lane1, lane2) }) { tick ->
+                                                            until(
+                                                                tick,
+                                                                phi1 = { tick ->
+                                                                  TEP(tick, lane1, lane2)
+                                                                },
+                                                            ) { tick ->
                                                               true
                                                             }
                                                           }

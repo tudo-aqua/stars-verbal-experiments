@@ -71,7 +71,8 @@ val overtakingRightMonitor =
                             freeze(tick) { t2 ->
                               M2(tick, other, lane1, lane2) &&
                                   next(tick) { tick ->
-                                    until(tick, phi1 = { tick -> M2(tick, other, lane1, lane2) }) { tick ->
+                                    until(tick, phi1 = { tick -> M2(tick, other, lane1, lane2) }) {
+                                        tick ->
                                       freeze(tick) { t3 ->
                                         M3(tick, other, lane1, lane2) &&
                                             next(tick) { tick ->
