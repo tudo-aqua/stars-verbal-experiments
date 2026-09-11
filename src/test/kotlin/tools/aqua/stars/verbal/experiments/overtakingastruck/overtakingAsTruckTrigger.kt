@@ -21,6 +21,7 @@ import tools.aqua.stars.core.evaluation.Predicate.Companion.predicate
 import tools.aqua.stars.data.av.dataclasses.Lane
 import tools.aqua.stars.data.av.dataclasses.TickData
 import tools.aqua.stars.data.av.dataclasses.Vehicle
+import tools.aqua.stars.data.av.dataclasses.VehicleType
 import tools.aqua.stars.logic.kcmftbl.firstorder.exists
 import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
@@ -56,39 +57,46 @@ val T3: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane
 
 val overtakingAsTruckTrigger =
     predicate<TickData>("overtakingAsTruck") { tick ->
-      exists(tick.vehicles) { other ->
-        other != tick.ego &&
-            eventually(tick) { tick ->
-              bind(tick.ego.lane) { lane1 ->
-                bind(tick.ego.lane.leftLane?.lane) { lane2 ->
-                  freeze(tick) { t1 ->
-                    T1(tick, other, lane1, lane2) &&
-                        next(tick) { tick ->
-                          until(tick, phi1 = { tick -> T1(tick, other, lane1, lane2) }) { tick ->
-                            freeze(tick) { t2 ->
-                              T2(tick, other, lane1, lane2) &&
-                                  next(tick) { tick ->
-                                    until(tick, phi1 = { tick -> T2(tick, other, lane1, lane2) }) {
-                                        tick ->
-                                      freeze(tick) { t3 ->
-                                        T3(tick, other, lane1, lane2) &&
-                                            next(tick) { tick ->
-                                              until(
-                                                  tick,
-                                                  phi1 = { tick -> T3(tick, other, lane1, lane2) },
-                                              ) { tick ->
-                                                true
-                                              }
-                                            }
+      tick.ego.vehicleType == VehicleType.TRUCK &&
+          exists(tick.vehicles) { other ->
+            other != tick.ego &&
+                other.vehicleType == VehicleType.TRUCK &&
+                eventually(tick) { tick ->
+                  bind(tick.ego.lane) { lane1 ->
+                    bind(tick.ego.lane.leftLane?.lane) { lane2 ->
+                      freeze(tick) { t1 ->
+                        T1(tick, other, lane1, lane2) &&
+                            next(tick) { tick ->
+                              until(tick, phi1 = { tick -> T1(tick, other, lane1, lane2) }) { tick
+                                ->
+                                freeze(tick) { t2 ->
+                                  T2(tick, other, lane1, lane2) &&
+                                      next(tick) { tick ->
+                                        until(
+                                            tick,
+                                            phi1 = { tick -> T2(tick, other, lane1, lane2) },
+                                        ) { tick ->
+                                          freeze(tick) { t3 ->
+                                            T3(tick, other, lane1, lane2) &&
+                                                next(tick) { tick ->
+                                                  until(
+                                                      tick,
+                                                      phi1 = { tick ->
+                                                        T3(tick, other, lane1, lane2)
+                                                      },
+                                                  ) { tick ->
+                                                    true
+                                                  }
+                                                }
+                                          }
+                                        }
                                       }
-                                    }
-                                  }
+                                }
+                              }
                             }
-                          }
-                        }
+                      }
+                    }
                   }
                 }
-              }
-            }
-      }
+          }
     }
