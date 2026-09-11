@@ -28,7 +28,7 @@ import tools.aqua.stars.logic.kcmftbl.future.until
 import tools.aqua.stars.logic.kcmftbl.misc.bind
 import tools.aqua.stars.logic.kcmftbl.misc.freeze
 
-val M1: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
+private val M1: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
   val otherVehicle = tick.vehicles.first { it.id == other.id }
 
   tick.ego.lane.laneId == lane1.laneId &&
@@ -36,7 +36,7 @@ val M1: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane
       otherVehicle.boundingBox.toBoundingBox2D().isBehindOf(tick.ego.boundingBox.toBoundingBox2D())
 }
 
-val M2: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
+private val M2: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
   val otherVehicle = tick.vehicles.first { it.id == other.id }
 
   tick.ego.lane.laneId == lane1.laneId &&
@@ -44,10 +44,10 @@ val M2: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane
       otherVehicle.boundingBox
           .toBoundingBox2D()
           .isParallelTo(tick.ego.boundingBox.toBoundingBox2D()) &&
-      tick.ego.acceleration.magnitude() == 0.0
+      (tick.ego.effVelocityInKmPH - tick.previousTick!!.ego.effVelocityInKmPH) <= 1.0
 }
 
-val M3: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
+private val M3: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
   val otherVehicle = tick.vehicles.first { it.id == other.id }
 
   tick.ego.lane.laneId == lane1.laneId &&
@@ -63,20 +63,20 @@ val gettingOvertakenMonitor =
               bind(tick.ego.lane) { lane1 ->
                 bind(tick.ego.lane.leftLane?.lane) { lane2 ->
                   freeze(tick) { t1 ->
-                    T1(tick, other, lane1, lane2) &&
+                    M1(tick, other, lane1, lane2) &&
                         next(tick) { tick ->
-                          until(tick, phi1 = { tick -> T1(tick, other, lane1, lane2) }) { tick ->
+                          until(tick, phi1 = { tick -> M1(tick, other, lane1, lane2) }) { tick ->
                             freeze(tick) { t2 ->
-                              T2(tick, other, lane1, lane2) &&
+                              M2(tick, other, lane1, lane2) &&
                                   next(tick) { tick ->
-                                    until(tick, phi1 = { tick -> T2(tick, other, lane1, lane2) }) {
+                                    until(tick, phi1 = { tick -> M2(tick, other, lane1, lane2) }) {
                                         tick ->
                                       freeze(tick) { t3 ->
-                                        T3(tick, other, lane1, lane2) &&
+                                        M3(tick, other, lane1, lane2) &&
                                             next(tick) { tick ->
                                               until(
                                                   tick,
-                                                  phi1 = { tick -> T3(tick, other, lane1, lane2) },
+                                                  phi1 = { tick -> M3(tick, other, lane1, lane2) },
                                               ) { tick ->
                                                 true
                                               }
