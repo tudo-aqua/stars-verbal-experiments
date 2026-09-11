@@ -30,15 +30,15 @@ import tools.aqua.stars.verbal.experiments.gettingovertaken.gettingOvertakenMoni
 import tools.aqua.stars.verbal.experiments.gettingovertaken.gettingOvertakenTrigger
 import tools.aqua.stars.verbal.experiments.lanechange.laneChangeMonitor
 import tools.aqua.stars.verbal.experiments.lanechange.laneChangeTrigger
+import tools.aqua.stars.verbal.experiments.overtakingastruck.overtakingAsTruckMonitor
+import tools.aqua.stars.verbal.experiments.overtakingastruck.overtakingAsTruckTrigger
 import tools.aqua.stars.verbal.experiments.overtakingright.overtakingRightMonitor
 import tools.aqua.stars.verbal.experiments.overtakingright.overtakingRightTrigger
 
 /**
- * Directory holding the manually-labeled CARLA recordings. These live in the test resources (see
- * `src/test/resources/data`) since they are primarily used by the validation tests; the path is
- * relative to the working directory, which is the project root when run via `./gradlew run`.
+ * Directory holding the manually-labeled CARLA recordings.
  */
-const val INPUT_DIRECTORY = "src/test/resources/recordings"
+const val INPUT_DIRECTORY = "/home/dominik/Nextcloud/Uni/VeRBAL CARLA recordings/"
 
 class Tests {
   // region Lane Change Example
@@ -46,7 +46,7 @@ class Tests {
   @Test
   fun `test lane change 1`() {
     runTest(
-        simulationRun = "dynamic_data_lane_change_1",
+        simulationRun = "lane_change_1",
         trigger = laneChangeTrigger,
         monitor = laneChangeMonitor,
         expected = true,
@@ -57,7 +57,7 @@ class Tests {
   @Test
   fun `test lane change 2`() {
     runTest(
-        simulationRun = "dynamic_data_lane_change_2",
+        simulationRun = "lane_change_2",
         trigger = laneChangeTrigger,
         monitor = laneChangeMonitor,
         expected = true,
@@ -71,7 +71,7 @@ class Tests {
   @Test
   fun `test lane change 3`() {
     runTest(
-        simulationRun = "dynamic_data_lane_change_3",
+        simulationRun = "lane_change_3",
         trigger = laneChangeTrigger,
         monitor = laneChangeMonitor,
         expected = false,
@@ -85,7 +85,7 @@ class Tests {
   @Test
   fun `test Overtaking on the right 1`() {
     runTest(
-        simulationRun = "dynamic_data_overtaking_right_1",
+        simulationRun = "overtaking_right_1",
         trigger = overtakingRightTrigger,
         monitor = overtakingRightMonitor,
         expected = false,
@@ -96,10 +96,32 @@ class Tests {
   @Test
   fun `test Overtaking on the right 2`() {
     runTest(
-        simulationRun = "dynamic_data_overtaking_right_2",
+        simulationRun = "overtaking_right_2",
         trigger = overtakingRightTrigger,
         monitor = overtakingRightMonitor,
         expected = false,
+    )
+  }
+
+  /** Recording 3: Changing lane and overtaking a vehicle on the right lane in slow moving traffic. Expected: SUCCESS */
+  @Test
+  fun `test Overtaking on the right 3`() {
+    runTest(
+      simulationRun = "overtaking_right_3",
+      trigger = overtakingRightTrigger,
+      monitor = overtakingRightMonitor,
+      expected = true,
+    )
+  }
+
+  /** Recording 4: Overtaking a vehicle slowly on the right in a traffic jam. Expected: SUCCESS */
+  @Test
+  fun `test Overtaking on the right 4`() {
+    runTest(
+      simulationRun = "overtaking_right_4",
+      trigger = overtakingRightTrigger,
+      monitor = overtakingRightMonitor,
+      expected = true,
     )
   }
 
@@ -110,27 +132,125 @@ class Tests {
   @Test
   fun `test Getting overtaken 1`() {
     runTest(
-        simulationRun = "dynamic_data_getting_overtaken_1",
+        simulationRun = "getting_overtaken_1",
         trigger = gettingOvertakenTrigger,
         monitor = gettingOvertakenMonitor,
         expected = true,
     )
   }
 
+  /** Recording 2: Getting overtaken and not accelerating. Expected: SUCCESS */
+  @Test
+  fun `test Getting overtaken 2`() {
+    runTest(
+      simulationRun = "getting_overtaken_2",
+      trigger = gettingOvertakenTrigger,
+      monitor = gettingOvertakenMonitor,
+      expected = true,
+    )
+  }
+
+  /** Recording 3: Getting overtaken and not accelerating. Expected: SUCCESS */
+  @Test
+  fun `test Getting overtaken 3`() {
+    runTest(
+      simulationRun = "getting_overtaken_3",
+      trigger = gettingOvertakenTrigger,
+      monitor = gettingOvertakenMonitor,
+      expected = true,
+    )
+  }
+
+  /** Recording 4: Getting overtaken and accelerating. Expected: FAIL */
+  @Test
+  fun `test Getting overtaken 4`() {
+    runTest(
+      simulationRun = "getting_overtaken_4",
+      trigger = gettingOvertakenTrigger,
+      monitor = gettingOvertakenMonitor,
+      expected = false,
+    )
+  }
   // endregion
 
   // region Emergency lane
+  /** Recording 1: Emergency lane formed. Expected: SUCCESS */
   @Test
   fun `test Emergency lane 1`() {
     runTest(
-        simulationRun = "dynamic_data_emergency_lane_1",
+        simulationRun = "emergency_lane_1",
         trigger = emergencyLaneTrigger,
         monitor = emergencyLaneMonitor,
         expected = true,
     )
   }
 
+  /** Recording 2: Emergency lane not formed while driving slow. Expected: FAIL */
+  @Test
+  fun `test Emergency lane 2`() {
+    runTest(
+      simulationRun = "emergency_lane_2",
+      trigger = emergencyLaneTrigger,
+      monitor = emergencyLaneMonitor,
+      expected = false,
+    )
+  }
+
+  /** Recording 3: Emergency lane too small. Expected: FAIL */
+  @Test
+  fun `test Emergency lane 3`() {
+    runTest(
+      simulationRun = "emergency_lane_3",
+      trigger = emergencyLaneTrigger,
+      monitor = emergencyLaneMonitor,
+      expected = false,
+    )
+  }
   // endregion
+
+  // region Overtaking as a truck
+  /** Recording 1: Overtaking as a truck. Expected: SUCCESS */
+  @Test
+  fun `test Overtaking as a truck 1`() {
+    val tick = loadTicks(
+      mapDataFile = Path("${INPUT_DIRECTORY}/static_data_Town04.zip"),
+      dynamicDataFile = Path("${INPUT_DIRECTORY}/overtaking_as_truck_1/dynamic_data_overtaking_as_truck_1.zip"),
+      bufferSize = -1,
+    )
+      .first().forward().toList()[560]
+
+    runTest(
+      simulationRun = "overtaking_as_truck_1",
+      trigger = overtakingAsTruckTrigger,
+      monitor = overtakingAsTruckMonitor,
+      expected = false,
+    )
+  }
+
+  /** Recording 2: Overtaking as a truck. Expected: SUCCESS */
+  @Test
+  fun `test Overtaking as a truck 2`() {
+    runTest(
+      simulationRun = "overtaking_as_truck_2",
+      trigger = overtakingAsTruckTrigger,
+      monitor = overtakingAsTruckMonitor,
+      expected = false,
+    )
+  }
+
+  /** Recording 3: Overtaking as a truck. Expected: SUCCESS */
+  @Test
+  fun `test Overtaking as a truck 3`() {
+    runTest(
+      simulationRun = "overtaking_as_truck_3",
+      trigger = overtakingAsTruckTrigger,
+      monitor = overtakingAsTruckMonitor,
+      expected = false,
+    )
+  }
+  // endregion
+
+  // region Helpers
   private fun runTest(
       simulationRun: String,
       trigger: Predicate<TickData>,
@@ -139,12 +259,14 @@ class Tests {
   ) =
       loadTicks(
               mapDataFile = Path("${INPUT_DIRECTORY}/static_data_Town04.zip"),
-              dynamicDataFile = Path("${INPUT_DIRECTORY}/${simulationRun}.zip"),
+              dynamicDataFile = Path("${INPUT_DIRECTORY}/${simulationRun}/dynamic_data_${simulationRun}.zip"),
               bufferSize = -1,
           )
           .first()
           .let { tick ->
+            print("Evaluating $simulationRun with trigger ${trigger.name} and monitor ${monitor.name}. Expected: $expected")
             assertTrue(trigger.holds(tick), "Trigger did not hold")
             assertEquals(expected, monitor.holds(tick))
           }
+  // endregion
 }
