@@ -37,8 +37,7 @@ private val TSP: (TickData, Lane, Lane?) -> Boolean = { tick, lane1, lane2 ->
       (lane2?.rightLaneMarking?.markingType == LaneMarkingType.Broken) &&
       (tick.vehicles.none {
         it.lane == lane2 &&
-            it.positionOnLane < tick.ego.positionOnLane + 2.0 &&
-            it.positionOnLane > tick.ego.positionOnLane - 2.0
+            it.boundingBox.toBoundingBox2D().isBehindOf(tick.ego.boundingBox.toBoundingBox2D())
       })
 }
 
@@ -50,8 +49,7 @@ private val TLM: (TickData, Lane, Lane?) -> Boolean = { tick, lane1, lane2 ->
       (lane2?.rightLaneMarking?.markingType == LaneMarkingType.Broken) &&
       (tick.vehicles.none {
         it.lane == lane2 &&
-            it.positionOnLane < tick.ego.positionOnLane + 2.0 &&
-            it.positionOnLane > tick.ego.positionOnLane - 2.0
+            it.boundingBox.toBoundingBox2D().isInFrontOf(tick.ego.boundingBox.toBoundingBox2D())
       })
 }
 
