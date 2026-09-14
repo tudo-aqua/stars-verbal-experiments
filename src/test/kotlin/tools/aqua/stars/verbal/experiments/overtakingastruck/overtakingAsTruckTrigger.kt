@@ -29,7 +29,7 @@ import tools.aqua.stars.logic.kcmftbl.future.until
 import tools.aqua.stars.logic.kcmftbl.misc.bind
 import tools.aqua.stars.logic.kcmftbl.misc.freeze
 
-val T1: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
+private val T1: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
   val otherVehicle = tick.vehicles.first { it.id == other.id }
 
   tick.ego.lane.laneId == lane1.laneId &&
@@ -37,17 +37,13 @@ val T1: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane
       otherVehicle.boundingBox.toBoundingBox2D().isInFrontOf(tick.ego.boundingBox.toBoundingBox2D())
 }
 
-val T2: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
+private val T2: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
   val otherVehicle = tick.vehicles.first { it.id == other.id }
 
-  tick.ego.lane.laneId == lane2?.laneId &&
-      otherVehicle.lane.laneId == lane1.laneId &&
-      otherVehicle.boundingBox
-          .toBoundingBox2D()
-          .isParallelTo(tick.ego.boundingBox.toBoundingBox2D())
+  tick.ego.lane.laneId == lane2?.laneId && otherVehicle.lane.laneId == lane1.laneId
 }
 
-val T3: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
+private val T3: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
   val otherVehicle = tick.vehicles.first { it.id == other.id }
 
   tick.ego.lane.laneId == lane1.laneId &&

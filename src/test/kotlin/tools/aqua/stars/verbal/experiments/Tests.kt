@@ -215,24 +215,11 @@ class Tests {
   /** Recording 1: Overtaking as a truck. Expected: SUCCESS */
   @Test
   fun `test Overtaking as a truck 1`() {
-    val tick =
-        loadTicks(
-                mapDataFile = Path("${INPUT_DIRECTORY}/static_data_Town04.zip"),
-                dynamicDataFile =
-                    Path(
-                        "${INPUT_DIRECTORY}/overtaking_as_truck_1/dynamic_data_overtaking_as_truck_1.zip"
-                    ),
-                bufferSize = -1,
-            )
-            .first()
-            .forward()
-            .toList()[560]
-
     runTest(
         simulationRun = "overtaking_as_truck_1",
         trigger = overtakingAsTruckTrigger,
         monitor = overtakingAsTruckMonitor,
-        expected = false,
+        expected = true,
     )
   }
 
@@ -243,7 +230,7 @@ class Tests {
         simulationRun = "overtaking_as_truck_2",
         trigger = overtakingAsTruckTrigger,
         monitor = overtakingAsTruckMonitor,
-        expected = false,
+        expected = true,
     )
   }
 
@@ -252,6 +239,17 @@ class Tests {
   fun `test Overtaking as a truck 3`() {
     runTest(
         simulationRun = "overtaking_as_truck_3",
+        trigger = overtakingAsTruckTrigger,
+        monitor = overtakingAsTruckMonitor,
+        expected = true,
+    )
+  }
+
+  /** Recording 4: Overtaking as a truck but taking too long. Expected: FAIL */
+  @Test
+  fun `test Overtaking as a truck 4`() {
+    runTest(
+        simulationRun = "overtaking_as_truck_4",
         trigger = overtakingAsTruckTrigger,
         monitor = overtakingAsTruckMonitor,
         expected = false,
