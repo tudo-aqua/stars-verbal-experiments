@@ -28,11 +28,10 @@ version = "1.0"
 repositories { mavenCentral() }
 
 dependencies {
-  implementation("tools.aqua:stars-core")
-  implementation("tools.aqua:stars-logic-kcmftbl")
-  implementation("tools.aqua:stars-data-av")
-  implementation("tools.aqua:stars-importer-carla")
-  testImplementation(testFixtures("tools.aqua:stars-core"))
+  implementation("tools.aqua:stars-core:2.2")
+  implementation("tools.aqua:stars-logic-kcmftbl:2.2")
+  implementation("tools.aqua:stars-data-av:2.2")
+  implementation("tools.aqua:stars-importer-carla:2.2")
   testImplementation(kotlin("test-junit5"))
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
