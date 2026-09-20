@@ -15,13 +15,18 @@
  * limitations under the License.
  */
 
+/** This file was generated with the MPS language Verbal
+ *
+ * WARNING: Do no change content of this file!
+ * All changes will be overwritten on next generation.
+ */
+
 package tools.aqua.stars.verbal.experiments.overtakingastruck
 
+import kotlin.math.abs
 import tools.aqua.stars.core.evaluation.Predicate.Companion.predicate
-import tools.aqua.stars.data.av.dataclasses.Lane
-import tools.aqua.stars.data.av.dataclasses.TickData
-import tools.aqua.stars.data.av.dataclasses.Vehicle
-import tools.aqua.stars.data.av.dataclasses.VehicleType
+import tools.aqua.stars.data.av.dataclasses.*
+import tools.aqua.stars.logic.kcmftbl.*
 import tools.aqua.stars.logic.kcmftbl.firstorder.exists
 import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
@@ -29,70 +34,64 @@ import tools.aqua.stars.logic.kcmftbl.future.until
 import tools.aqua.stars.logic.kcmftbl.misc.bind
 import tools.aqua.stars.logic.kcmftbl.misc.freeze
 
-private val T1: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
-  val otherVehicle = tick.vehicles.first { it.id == other.id }
+val START_TRIGGER : (TickData, Truck, Lane, Lane) -> Boolean = { tick, felix, lane_orange, lane_red ->
+// Actor Positions
+    (tick.ego.lane.laneId == lane_orange.laneId) &&
+            (tick.ego.isBehindOf(felix)) &&
+            (felix.lane.laneId == lane_orange.laneId) &&
 
-  tick.ego.lane.laneId == lane1.laneId &&
-      otherVehicle.lane.laneId == lane1.laneId &&
-      otherVehicle.boundingBox.toBoundingBox2D().isInFrontOf(tick.ego.boundingBox.toBoundingBox2D())
-}
+// Lane Markings
+            true}
 
-private val T2: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
-  val otherVehicle = tick.vehicles.first { it.id == other.id }
+val NEXT_TO_TRIGGER : (TickData, Truck, Lane, Lane) -> Boolean = { tick, felix, lane_orange, lane_red ->
+// Actor Positions
+    (tick.ego.lane.laneId == lane_red.laneId) &&
+            (tick.ego.isLeftOf(felix)) &&
+            (felix.lane.laneId == lane_orange.laneId) &&
 
-  tick.ego.lane.laneId == lane2?.laneId && otherVehicle.lane.laneId == lane1.laneId
-}
+// Lane Markings
+            (lane_red.rightLaneMarking?.markingType == LaneMarkingType.Broken)&&
+            (lane_orange.leftLaneMarking?.markingType == LaneMarkingType.Broken)&&
+            true}
 
-private val T3: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
-  val otherVehicle = tick.vehicles.first { it.id == other.id }
+val IN_FRONT_OF_TRIGGER : (TickData, Truck, Lane, Lane) -> Boolean = { tick, felix, lane_orange, lane_red ->
+// Actor Positions
+    (tick.ego.lane.laneId == lane_orange.laneId) &&
+            (tick.ego.isFrontOf(felix)) &&
+            (felix.lane.laneId == lane_orange.laneId) &&
 
-  tick.ego.lane.laneId == lane1.laneId &&
-      otherVehicle.lane.laneId == lane1.laneId &&
-      otherVehicle.boundingBox.toBoundingBox2D().isBehindOf(tick.ego.boundingBox.toBoundingBox2D())
-}
+// Lane Markings
+            true}
 
-val overtakingAsTruckTrigger =
-    predicate<TickData>("overtakingAsTruck") { tick ->
-      tick.ego.vehicleType == VehicleType.TRUCK &&
-          exists(tick.vehicles) { other ->
-            other != tick.ego &&
-                other.vehicleType == VehicleType.TRUCK &&
-                eventually(tick) { tick ->
-                  bind(tick.ego.lane) { lane1 ->
-                    bind(tick.ego.lane.leftLane?.lane) { lane2 ->
-                      freeze(tick) { t1 ->
-                        T1(tick, other, lane1, lane2) &&
-                            next(tick) { tick ->
-                              until(tick, phi1 = { tick -> T1(tick, other, lane1, lane2) }) { tick
-                                ->
-                                freeze(tick) { t2 ->
-                                  T2(tick, other, lane1, lane2) &&
-                                      next(tick) { tick ->
-                                        until(
-                                            tick,
-                                            phi1 = { tick -> T2(tick, other, lane1, lane2) },
-                                        ) { tick ->
-                                          freeze(tick) { t3 ->
-                                            T3(tick, other, lane1, lane2) &&
-                                                next(tick) { tick ->
-                                                  until(
-                                                      tick,
-                                                      phi1 = { tick ->
-                                                        T3(tick, other, lane1, lane2)
-                                                      },
-                                                  ) { tick ->
-                                                    true
-                                                  }
-                                                }
-                                          }
-                                        }
-                                      }
-                                }
-                              }
-                            }
-                      }
-                    }
-                  }
-                }
-          }
+
+/** Generated Predicate Overtaking as Truck Trigger
+ *
+ * Generated with MPS:VeRBAL
+ */
+val overtakingAsTruckTrigger = predicate<TickData>("Overtaking as Truck Trigger") { tick ->
+    eventually(tick) { tick ->
+        exists(tick.vehicles) { felix ->
+            (tick.ego is Truck) &&
+                    (felix is Truck) && (felix != tick.ego) &&
+                    bind(tick.ego.lane.road.lanes) { lane_orange ->
+                        bind(tick.ego.lane.road.lanes) { lane_red ->
+                            (lane_orange != lane_red)&&
+
+                                    (abs(lane_orange.laneId) == abs(lane_red.laneId) + 1) &&
+                                    (abs(lane_red.laneId) == abs(lane_orange.laneId) - 1) &&
+
+
+                                    freeze(tick) { start ->START_TRIGGER(tick, felix, lane_orange, lane_red) &&
+                                            next(tick) { tick ->
+                                                eventually(tick){ tick ->
+                                                    freeze(tick) { next_to ->NEXT_TO_TRIGGER(tick, felix, lane_orange, lane_red) &&
+                                                            next(tick) { tick ->
+                                                                eventually(tick){ tick ->
+                                                                    freeze(tick) { in_front_of ->IN_FRONT_OF_TRIGGER(tick, felix, lane_orange, lane_red)
+                                                                        next(tick) {tick ->
+                                                                            until(tick, phi1 = {tick -> IN_FRONT_OF_TRIGGER(tick, felix, lane_orange, lane_red)}) { tick ->
+                                                                                true
+                                                                            }}}}}}}}}}}
+        }
     }
+}

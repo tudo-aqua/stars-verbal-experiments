@@ -15,12 +15,18 @@
  * limitations under the License.
  */
 
+/** This file was generated with the MPS language Verbal
+ *
+ * WARNING: Do no change content of this file!
+ * All changes will be overwritten on next generation.
+ */
+
 package tools.aqua.stars.verbal.experiments.overtakingright
 
+import kotlin.math.abs
 import tools.aqua.stars.core.evaluation.Predicate.Companion.predicate
-import tools.aqua.stars.data.av.dataclasses.Lane
-import tools.aqua.stars.data.av.dataclasses.TickData
-import tools.aqua.stars.data.av.dataclasses.Vehicle
+import tools.aqua.stars.data.av.dataclasses.*
+import tools.aqua.stars.logic.kcmftbl.*
 import tools.aqua.stars.logic.kcmftbl.firstorder.exists
 import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
@@ -28,70 +34,76 @@ import tools.aqua.stars.logic.kcmftbl.future.until
 import tools.aqua.stars.logic.kcmftbl.misc.bind
 import tools.aqua.stars.logic.kcmftbl.misc.freeze
 
-private val M1: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
-  val otherVehicle = tick.vehicles.first { it.id == other.id }
+val START : (TickData, Actor, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
+// Actor Positions
+    (tick.ego.lane.laneId == lane_orange.laneId) &&
+            (tick.ego.isRightBehindOf(utku)) &&
+            (utku.lane.laneId == lane_red.laneId) &&
 
-  tick.ego.lane.laneId == lane1.laneId &&
-      otherVehicle.lane.laneId == lane2?.laneId &&
-      otherVehicle.boundingBox.toBoundingBox2D().isInFrontOf(tick.ego.boundingBox.toBoundingBox2D())
-}
+// Lane Markings
+            true}
 
-private val M2: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
-  val otherVehicle = tick.vehicles.first { it.id == other.id }
+val NEXT_TO : (TickData, Actor, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
+// Constraints
+    utku.velocity < 60
+            &&
+            tick.ego.velocity < 60
+            &&
+            ( tick.ego.velocity - utku.velocity
+                    )
+    <= 20
+        &&
+// Actor Positions
+        (tick.ego.lane.laneId == lane_orange.laneId) &&
+        (tick.ego.isRightOf(utku)) &&
+        (utku.lane.laneId == lane_red.laneId) &&
 
-  tick.ego.lane.laneId == lane1.laneId &&
-      otherVehicle.lane.laneId == lane2?.laneId &&
-      otherVehicle.boundingBox
-          .toBoundingBox2D()
-          .isParallelTo(tick.ego.boundingBox.toBoundingBox2D()) &&
-      otherVehicle.effVelocityInKmPH < 60.0 &&
-      tick.ego.effVelocityInKmPH < 60.0 &&
-      (tick.ego.effVelocityInKmPH - otherVehicle.effVelocityInKmPH) < 20.0
-}
+// Lane Markings
+        true}
 
-private val M3: (TickData, Vehicle, Lane, Lane?) -> Boolean = { tick, other, lane1, lane2 ->
-  val otherVehicle = tick.vehicles.first { it.id == other.id }
+val OVERTAKEN : (TickData, Actor, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
+// Actor Positions
+    (tick.ego.lane.laneId == lane_orange.laneId) &&
+            (tick.ego.isRightFrontOf(utku)) &&
+            (utku.lane.laneId == lane_red.laneId) &&
 
-  tick.ego.lane.laneId == lane1.laneId &&
-      otherVehicle.lane.laneId == lane2?.laneId &&
-      otherVehicle.boundingBox.toBoundingBox2D().isBehindOf(tick.ego.boundingBox.toBoundingBox2D())
-}
+// Lane Markings
+            (lane_orange.leftLaneMarking?.markingType == LaneMarkingType.Broken)&&
+            (lane_red.rightLaneMarking?.markingType == LaneMarkingType.Broken)&&
+            true}
 
-val overtakingRightMonitor =
-    predicate<TickData>("overtakingRight") { tick ->
-      exists(tick.vehicles) { other ->
-        other != tick.ego &&
-            eventually(tick) { tick ->
-              bind(tick.ego.lane) { lane1 ->
-                bind(tick.ego.lane.leftLane?.lane) { lane2 ->
-                  freeze(tick) { t1 ->
-                    M1(tick, other, lane1, lane2) &&
-                        next(tick) { tick ->
-                          until(tick, phi1 = { tick -> M1(tick, other, lane1, lane2) }) { tick ->
-                            freeze(tick) { t2 ->
-                              M2(tick, other, lane1, lane2) &&
-                                  next(tick) { tick ->
-                                    until(tick, phi1 = { tick -> M2(tick, other, lane1, lane2) }) {
-                                        tick ->
-                                      freeze(tick) { t3 ->
-                                        M3(tick, other, lane1, lane2) &&
+
+/** Generated Predicate Overtaking Right
+ *
+ * Generated with MPS:VeRBAL
+ */
+val overtakingRightMonitor = predicate<TickData>("Overtaking Right") { tick ->
+    eventually(tick) { tick ->
+        exists(tick.vehicles) { utku ->
+            (tick.ego is Actor) &&
+                    (utku is Actor) && (utku != tick.ego) &&
+                    bind(tick.ego.lane.road.lanes) { lane_red ->
+                        bind(tick.ego.lane.road.lanes) { lane_orange ->
+                            (lane_red != lane_orange)&&
+
+                                    (abs(lane_red.laneId) == abs(lane_orange.laneId) - 1) &&
+                                    (abs(lane_orange.laneId) == abs(lane_red.laneId) + 1) &&
+
+                                    freeze(tick) { start ->START(tick, utku, lane_red, lane_orange) &&
                                             next(tick) { tick ->
-                                              until(
-                                                  tick,
-                                                  phi1 = { tick -> M3(tick, other, lane1, lane2) },
-                                              ) { tick ->
-                                                true
-                                              }
-                                            }
-                                      }
-                                    }
-                                  }
-                            }
-                          }
-                        }
-                  }
-                }
-              }
-            }
-      }
+                                                until(tick, phi1={ tick ->
+                                                    START(tick, utku, lane_red, lane_orange)
+                                                }) { tick ->
+                                                    freeze(tick) { next_to ->NEXT_TO(tick, utku, lane_red, lane_orange) &&
+                                                            next(tick) { tick ->
+                                                                until(tick, phi1={ tick ->
+                                                                    NEXT_TO(tick, utku, lane_red, lane_orange)
+                                                                }) { tick ->
+                                                                    freeze(tick) { overtaken ->OVERTAKEN(tick, utku, lane_red, lane_orange)
+                                                                        next(tick) {tick ->
+                                                                            until(tick, phi1 = {tick -> OVERTAKEN(tick, utku, lane_red, lane_orange)}) { tick ->
+                                                                                true
+                                                                            }}}}}}}}}}}
+        }
     }
+}
