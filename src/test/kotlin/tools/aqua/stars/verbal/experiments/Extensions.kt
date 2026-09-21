@@ -1,0 +1,132 @@
+/*
+ * Copyright 2026 The STARS VeRBAL Experiments Authors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package tools.aqua.stars.verbal.experiments
+
+import kotlin.math.abs
+import tools.aqua.stars.data.av.dataclasses.Actor
+import tools.aqua.stars.data.av.dataclasses.ContactSide
+import tools.aqua.stars.data.av.dataclasses.Vehicle
+
+fun Vehicle.leftFlasherOn() = leftBlinker
+
+fun Vehicle.flasherOff() = !leftBlinker && !rightBlinker
+
+fun Vehicle.noSteering() = abs(steeringAngle) < 0.01
+
+fun Vehicle.steeringLeft() = steeringAngle < -0.01
+
+fun Vehicle.doesNotAccelerate() =
+    currentTick.previousTick
+        ?.vehicles
+        ?.firstOrNull { other -> other == this }
+        ?.let { (effVelocityInKmPH - it.effVelocityInKmPH) <= 1.0 } ?: true
+
+fun Actor.isRightOfEmpty() =
+    currentTick.vehicles.none {
+      it.lane == lane.leftLane?.lane &&
+          it.boundingBox.toBoundingBox2D().isParallelTo(boundingBox.toBoundingBox2D())
+    }
+
+fun Actor.isRightOf(other: Actor) =
+    other.lane == lane.leftLane?.lane &&
+        other.boundingBox.toBoundingBox2D().isParallelTo(boundingBox.toBoundingBox2D())
+
+fun Actor.isLeftOfEmpty() =
+    currentTick.vehicles.none {
+      it.lane == lane.rightLane?.lane &&
+          it.boundingBox.toBoundingBox2D().isParallelTo(boundingBox.toBoundingBox2D())
+    }
+
+fun Actor.isLeftOf(other: Actor) =
+    other.lane == lane.rightLane?.lane &&
+        other.boundingBox.toBoundingBox2D().isParallelTo(boundingBox.toBoundingBox2D())
+
+fun Actor.isBehindOfEmpty() =
+    currentTick.vehicles.none {
+      it.lane == lane && it.boundingBox.toBoundingBox2D().isInFrontOf(boundingBox.toBoundingBox2D())
+    }
+
+fun Actor.isBehindOf(other: Actor) =
+    other.lane == lane &&
+        boundingBox.toBoundingBox2D().isBehindOf(other.boundingBox.toBoundingBox2D())
+
+fun Actor.isLeftBehindOf(other: Actor) =
+    other.lane == lane.rightLane?.lane &&
+        boundingBox.toBoundingBox2D().isBehindOf(other.boundingBox.toBoundingBox2D())
+
+fun Actor.isRightBehindOf(other: Actor) =
+    other.lane == lane.leftLane?.lane &&
+        boundingBox.toBoundingBox2D().isBehindOf(other.boundingBox.toBoundingBox2D())
+
+fun Actor.isInFrontOfEmpty() = currentTick.vehicles.none { isInFrontOf(it) }
+
+fun Actor.isInFrontOf(other: Actor) = other.isBehindOf(this)
+
+fun Actor.isLeftFrontOfEmpty() = currentTick.vehicles.none { isLeftFrontOf(it) }
+
+fun Actor.isLeftFrontOf(other: Actor) =
+    other.lane == lane.rightLane?.lane &&
+        boundingBox.toBoundingBox2D().isInFrontOf(other.boundingBox.toBoundingBox2D())
+
+fun Actor.isRightFrontOfEmpty() = currentTick.vehicles.none { isRightFrontOf(it) }
+
+fun Actor.isRightFrontOf(other: Actor) =
+    other.lane == lane.leftLane?.lane &&
+        boundingBox.toBoundingBox2D().isInFrontOf(other.boundingBox.toBoundingBox2D())
+
+fun Actor.distanceToFrontGreaterThan50Meters() =
+    (currentTick.vehicles
+        .filter {
+          it.lane == lane &&
+              it.boundingBox.toBoundingBox2D().isInFrontOf(boundingBox.toBoundingBox2D())
+        }
+        .minOfOrNull { (it.boundingBox.bottomLeftBack - boundingBox.bottomLeftFront).magnitude() }
+        ?: Double.MAX_VALUE) >= 50.0
+
+fun Actor.distanceToBehindGreaterThan50Meters() =
+    (currentTick.vehicles
+        .filter {
+          it.lane == lane &&
+              it.boundingBox.toBoundingBox2D().isBehindOf(boundingBox.toBoundingBox2D())
+        }
+        .minOfOrNull { (boundingBox.bottomLeftBack - it.boundingBox.bottomLeftFront).magnitude() }
+        ?: Double.MAX_VALUE) >= 50.0
+
+fun Actor.distanceToRightBehindGreaterThan50Meters() =
+    (currentTick.vehicles
+        .filter {
+          it.lane == lane.rightLane?.lane &&
+              it.boundingBox.toBoundingBox2D().isBehindOf(boundingBox.toBoundingBox2D())
+        }
+        .minOfOrNull { (boundingBox.bottomRightBack - it.boundingBox.bottomLeftFront).magnitude() }
+        ?: Double.MAX_VALUE) >= 50.0
+
+fun Actor.distanceToRightFrontGreaterThan50Meters() =
+    (currentTick.vehicles
+        .filter {
+          it.lane == lane.rightLane?.lane &&
+              it.boundingBox.toBoundingBox2D().isInFrontOf(boundingBox.toBoundingBox2D())
+        }
+        .minOfOrNull { (it.boundingBox.bottomLeftBack - boundingBox.bottomRightFront).magnitude() }
+        ?: Double.MAX_VALUE) >= 50.0
+
+fun Actor.touchesLaneMarkingLeft() =
+    laneMarkingContacts.any { (it.laneId == lane.laneId && it.side == ContactSide.LEFT) }
+
+fun Actor.touchesLaneMarkingRight() =
+    laneMarkingContacts.any { (it.laneId == lane.laneId && it.side == ContactSide.RIGHT) }
