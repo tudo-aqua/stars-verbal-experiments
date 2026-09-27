@@ -73,9 +73,9 @@ fun Actor.isRightBehindOf(other: Actor) =
     other.lane == lane.leftLane?.lane &&
         boundingBox.toBoundingBox2D().isBehindOf(other.boundingBox.toBoundingBox2D())
 
-fun Actor.isInFrontOfEmpty() = currentTick.vehicles.none { isInFrontOf(it) }
+fun Actor.isFrontOfEmpty() = currentTick.vehicles.none { isFrontOf(it) }
 
-fun Actor.isInFrontOf(other: Actor) = other.isBehindOf(this)
+fun Actor.isFrontOf(other: Actor) = other.isBehindOf(this)
 
 fun Actor.isLeftFrontOfEmpty() = currentTick.vehicles.none { isLeftFrontOf(it) }
 

@@ -13,7 +13,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- */
+*/
+
+@file:Suppress("SimplifyBooleanWithConstants", "USELESS_IS_CHECK", "LocalVariableName", "unused")
+package tools.aqua.stars.verbal.experiments.lanechange
 
 /** This file was generated with the MPS language Verbal
  *
@@ -21,19 +24,17 @@
  * All changes will be overwritten on next generation.
  */
 
-package tools.aqua.stars.verbal.experiments.lanechange
-
 import kotlin.math.abs
 import tools.aqua.stars.core.evaluation.Predicate.Companion.predicate
 import tools.aqua.stars.data.av.dataclasses.*
-import tools.aqua.stars.logic.kcmftbl.*
+import tools.aqua.stars.logic.kcmftbl.firstorder.exists
 import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
 import tools.aqua.stars.logic.kcmftbl.future.until
-import tools.aqua.stars.logic.kcmftbl.misc.bind
 import tools.aqua.stars.logic.kcmftbl.misc.freeze
+import tools.aqua.stars.verbal.experiments.*
 
-val START : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
+private val START : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
 // Constraints
     tick.ego.flasherOff()   &&
 // Actor Positions
@@ -42,7 +43,7 @@ val START : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
 // Lane Markings
             true}
 
-val TSP : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
+private val TSP : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
 // Constraints
     tick.ego.leftFlasherOn()   &&
             tick.ego.noSteering()   &&
@@ -50,10 +51,9 @@ val TSP : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
             (tick.ego.lane.laneId == lane_orange.laneId) &&
             (tick.ego.isRightOfEmpty()) &&
 // Lane Markings
-            (lane_orange.leftLaneMarking?.markingType == LaneMarkingType.Broken)&&
             true}
 
-val TLM : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
+private val TLM : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
 // Constraints
     tick.ego.leftFlasherOn()   &&
             tick.ego.steeringLeft()   &&
@@ -61,10 +61,9 @@ val TLM : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
             (tick.ego.lane.laneId == lane_orange.laneId) &&
             (tick.ego.isRightOfEmpty()) &&
 // Lane Markings
-            (lane_orange.leftLaneMarking?.markingType == LaneMarkingType.Broken)&&
             true}
 
-val TSM1 : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
+private val TSM1 : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
 // Constraints
     tick.ego.leftFlasherOn()   &&
             tick.ego.steeringLeft()   &&
@@ -73,10 +72,9 @@ val TSM1 : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
             (tick.ego.lane.laneId == lane_orange.laneId) &&
             (tick.ego.isRightOfEmpty()) &&
 // Lane Markings
-            (lane_orange.leftLaneMarking?.markingType == LaneMarkingType.Broken)&&
             true}
 
-val TSM2 : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
+private val TSM2 : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
 // Constraints
     tick.ego.leftFlasherOn()   &&
             tick.ego.steeringLeft()   &&
@@ -85,10 +83,9 @@ val TSM2 : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
             (tick.ego.lane.laneId == lane_red.laneId) &&
 
 // Lane Markings
-            (lane_red.rightLaneMarking?.markingType == LaneMarkingType.Broken)&&
             true}
 
-val TEP : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
+private val TEP : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
 // Constraints
     tick.ego.flasherOff()   &&
 // Actor Positions
@@ -97,7 +94,7 @@ val TEP : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
 // Lane Markings
             true}
 
-val TEM : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
+private val TEM : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
 // Constraints
     tick.ego.leftFlasherOn()   &&
             ! ( tick.ego.touchesLaneMarkingLeft()  )
@@ -113,11 +110,11 @@ val TEM : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
  *
  * Generated with MPS:VeRBAL
  */
-val laneChangeMonitor = predicate<TickData>("Lane Change") { tick ->
+val lanechange = predicate<TickData>("Lane Change") { tick ->
     eventually(tick) { tick ->
-        (tick.ego is Actor) &&
-                bind(tick.ego.lane.road.lanes) { lane_orange ->
-                    bind(tick.ego.lane.road.lanes) { lane_red ->
+        (tick.ego.vehicleType == VehicleType.CAR) &&
+                exists(tick.ego.lane.road.lanes) { lane_orange ->
+                    exists(tick.ego.lane.road.lanes) { lane_red ->
                         (lane_orange != lane_red)&&
 
                                 (abs(lane_orange.laneId) == abs(lane_red.laneId) + 1) &&

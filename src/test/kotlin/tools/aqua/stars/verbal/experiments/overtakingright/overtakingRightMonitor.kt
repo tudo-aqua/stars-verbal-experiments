@@ -13,7 +13,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- */
+*/
+
+@file:Suppress("SimplifyBooleanWithConstants", "USELESS_IS_CHECK", "LocalVariableName", "unused")
+package tools.aqua.stars.verbal.experiments.overtakingright
 
 /** This file was generated with the MPS language Verbal
  *
@@ -21,20 +24,17 @@
  * All changes will be overwritten on next generation.
  */
 
-package tools.aqua.stars.verbal.experiments.overtakingright
-
 import kotlin.math.abs
 import tools.aqua.stars.core.evaluation.Predicate.Companion.predicate
 import tools.aqua.stars.data.av.dataclasses.*
-import tools.aqua.stars.logic.kcmftbl.*
 import tools.aqua.stars.logic.kcmftbl.firstorder.exists
 import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
 import tools.aqua.stars.logic.kcmftbl.future.until
-import tools.aqua.stars.logic.kcmftbl.misc.bind
 import tools.aqua.stars.logic.kcmftbl.misc.freeze
+import tools.aqua.stars.verbal.experiments.*
 
-val START : (TickData, Actor, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
+private val START : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
 // Actor Positions
     (tick.ego.lane.laneId == lane_orange.laneId) &&
             (tick.ego.isRightBehindOf(utku)) &&
@@ -43,15 +43,13 @@ val START : (TickData, Actor, Lane, Lane) -> Boolean = { tick, utku, lane_red, l
 // Lane Markings
             true}
 
-val NEXT_TO : (TickData, Actor, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
+private val NEXT_TO : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
 // Constraints
-    utku.velocity < 60
+    utku.effVelocityInKmPH < 60
             &&
-            tick.ego.velocity < 60
+            tick.ego.effVelocityInKmPH < 60
             &&
-            ( tick.ego.velocity - utku.velocity
-                    )
-    <= 20
+            ( tick.ego.effVelocityInKmPH - utku.effVelocityInKmPH) <= 20
         &&
 // Actor Positions
         (tick.ego.lane.laneId == lane_orange.laneId) &&
@@ -61,7 +59,7 @@ val NEXT_TO : (TickData, Actor, Lane, Lane) -> Boolean = { tick, utku, lane_red,
 // Lane Markings
         true}
 
-val OVERTAKEN : (TickData, Actor, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
+private val OVERTAKEN : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
 // Actor Positions
     (tick.ego.lane.laneId == lane_orange.laneId) &&
             (tick.ego.isRightFrontOf(utku)) &&
@@ -73,17 +71,17 @@ val OVERTAKEN : (TickData, Actor, Lane, Lane) -> Boolean = { tick, utku, lane_re
             true}
 
 
-/** Generated Predicate Overtaking Right
+/** Generated Predicate Overtaking Right Monitor
  *
  * Generated with MPS:VeRBAL
  */
-val overtakingRightMonitor = predicate<TickData>("Overtaking Right") { tick ->
+val overtakingrightmonitor = predicate<TickData>("Overtaking Right Monitor") { tick ->
     eventually(tick) { tick ->
         exists(tick.vehicles) { utku ->
-            (tick.ego is Actor) &&
-                    (utku is Actor) && (utku != tick.ego) &&
-                    bind(tick.ego.lane.road.lanes) { lane_red ->
-                        bind(tick.ego.lane.road.lanes) { lane_orange ->
+            (tick.ego.vehicleType == VehicleType.CAR) &&
+                    (utku.vehicleType == VehicleType.CAR) && (utku != tick.ego) &&
+                    exists(tick.ego.lane.road.lanes) { lane_red ->
+                        exists(tick.ego.lane.road.lanes) { lane_orange ->
                             (lane_red != lane_orange)&&
 
                                     (abs(lane_red.laneId) == abs(lane_orange.laneId) - 1) &&

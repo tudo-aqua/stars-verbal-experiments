@@ -1,3 +1,22 @@
+/*
+ * Copyright 2026 The STARS VeRBAL Experiments Authors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+*/
+
+@file:Suppress("SimplifyBooleanWithConstants", "USELESS_IS_CHECK", "LocalVariableName", "unused")
+package tools.aqua.stars.verbal.experiments.overtakingastruck
 
 /** This file was generated with the MPS language Verbal
  *
@@ -5,20 +24,17 @@
  * All changes will be overwritten on next generation.
  */
 
-package tools.aqua.stars.verbal.experiments.overtakingastruck
-
 import kotlin.math.abs
 import tools.aqua.stars.core.evaluation.Predicate.Companion.predicate
 import tools.aqua.stars.data.av.dataclasses.*
-import tools.aqua.stars.logic.kcmftbl.*
 import tools.aqua.stars.logic.kcmftbl.firstorder.exists
 import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
 import tools.aqua.stars.logic.kcmftbl.future.until
-import tools.aqua.stars.logic.kcmftbl.misc.bind
 import tools.aqua.stars.logic.kcmftbl.misc.freeze
+import tools.aqua.stars.verbal.experiments.*
 
-val EGO_BEHIND_TRUCK : (TickData, Truck, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
+private val EGO_BEHIND_TRUCK : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
 // Constraints
     tick.ego.distanceToFrontGreaterThan50Meters()   &&
 // Actor Positions
@@ -27,10 +43,9 @@ val EGO_BEHIND_TRUCK : (TickData, Truck, Lane, Lane) -> Boolean = { tick, felix,
             (felix.lane.laneId == lane_orange.laneId) &&
 
 // Lane Markings
-            (lane_orange.leftLaneMarking?.markingType == LaneMarkingType.Broken)&&
             true}
 
-val EGO_CHANGING_LANE : (TickData, Truck, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
+private val EGO_CHANGING_LANE : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
 // Constraints
     tick.ego.distanceToRightFrontGreaterThan50Meters()   &&
 // Actor Positions
@@ -43,7 +58,7 @@ val EGO_CHANGING_LANE : (TickData, Truck, Lane, Lane) -> Boolean = { tick, felix
             (lane_orange.leftLaneMarking?.markingType == LaneMarkingType.Broken)&&
             true}
 
-val EGO_CHANGING_LANE_OVERTAKING_NEXT : (TickData, Truck, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
+private val EGO_CHANGING_LANE_OVERTAKING_NEXT : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
 // Actor Positions
     (tick.ego.lane.laneId == lane_red.laneId) &&
             (tick.ego.isLeftOf(felix)) &&
@@ -54,7 +69,7 @@ val EGO_CHANGING_LANE_OVERTAKING_NEXT : (TickData, Truck, Lane, Lane) -> Boolean
             (lane_orange.leftLaneMarking?.markingType == LaneMarkingType.Broken)&&
             true}
 
-val EGO_CHANGING_LANE_OVERTAKING_FRONT : (TickData, Truck, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
+private val EGO_CHANGING_LANE_OVERTAKING_FRONT : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
 // Actor Positions
     (tick.ego.lane.laneId == lane_red.laneId) &&
             (tick.ego.isLeftFrontOf(felix)) &&
@@ -65,7 +80,7 @@ val EGO_CHANGING_LANE_OVERTAKING_FRONT : (TickData, Truck, Lane, Lane) -> Boolea
             (lane_orange.leftLaneMarking?.markingType == LaneMarkingType.Broken)&&
             true}
 
-val END : (TickData, Truck, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
+private val END : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
 // Constraints
     tick.ego.distanceToBehindGreaterThan50Meters()   &&
 // Actor Positions
@@ -76,7 +91,7 @@ val END : (TickData, Truck, Lane, Lane) -> Boolean = { tick, felix, lane_red, la
 // Lane Markings
             true}
 
-val EGO_CHANGING_LANE_BACK : (TickData, Truck, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
+private val EGO_CHANGING_LANE_BACK : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
 // Constraints
     tick.ego.distanceToRightBehindGreaterThan50Meters()   &&
 // Actor Positions
@@ -89,7 +104,7 @@ val EGO_CHANGING_LANE_BACK : (TickData, Truck, Lane, Lane) -> Boolean = { tick, 
             (lane_orange.leftLaneMarking?.markingType == LaneMarkingType.Broken)&&
             true}
 
-val EGO_CHANGING_LANE_OVERTAKING_BEHIND : (TickData, Truck, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
+private val EGO_CHANGING_LANE_OVERTAKING_BEHIND : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
 // Actor Positions
     (tick.ego.lane.laneId == lane_red.laneId) &&
             (tick.ego.isLeftBehindOf(felix)) &&
@@ -101,17 +116,17 @@ val EGO_CHANGING_LANE_OVERTAKING_BEHIND : (TickData, Truck, Lane, Lane) -> Boole
             true}
 
 
-/** Generated Predicate Overtaking as Truck
+/** Generated Predicate Overtaking as Truck Monitor
  *
  * Generated with MPS:VeRBAL
  */
-val overtakingAsTruckMonitor = predicate<TickData>("Overtaking as Truck") { tick ->
+val overtakingastruckmonitor = predicate<TickData>("Overtaking as Truck Monitor") { tick ->
     eventually(tick) { tick ->
         exists(tick.vehicles) { felix ->
-            (tick.ego is Truck) &&
-                    (felix is Truck) && (felix != tick.ego) &&
-                    bind(tick.ego.lane.road.lanes) { lane_red ->
-                        bind(tick.ego.lane.road.lanes) { lane_orange ->
+            (tick.ego.vehicleType == VehicleType.TRUCK) &&
+                    (felix.vehicleType == VehicleType.TRUCK) && (felix != tick.ego) &&
+                    exists(tick.ego.lane.road.lanes) { lane_red ->
+                        exists(tick.ego.lane.road.lanes) { lane_orange ->
                             (lane_red != lane_orange)&&
 
                                     (abs(lane_red.laneId) == abs(lane_orange.laneId) - 1) &&

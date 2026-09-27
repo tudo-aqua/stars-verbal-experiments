@@ -13,8 +13,9 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- */
+*/
 
+@file:Suppress("SimplifyBooleanWithConstants", "USELESS_IS_CHECK", "LocalVariableName", "unused")
 package tools.aqua.stars.verbal.experiments.gettingovertaken
 
 /** This file was generated with the MPS language Verbal
@@ -23,21 +24,17 @@ package tools.aqua.stars.verbal.experiments.gettingovertaken
  * All changes will be overwritten on next generation.
  */
 
+import kotlin.math.abs
 import tools.aqua.stars.core.evaluation.Predicate.Companion.predicate
-import tools.aqua.stars.data.av.dataclasses.Actor
-import tools.aqua.stars.data.av.dataclasses.Lane
-import tools.aqua.stars.data.av.dataclasses.LaneMarkingType
-import tools.aqua.stars.data.av.dataclasses.TickData
-import tools.aqua.stars.logic.kcmftbl.*
+import tools.aqua.stars.data.av.dataclasses.*
 import tools.aqua.stars.logic.kcmftbl.firstorder.exists
 import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
 import tools.aqua.stars.logic.kcmftbl.future.until
-import tools.aqua.stars.logic.kcmftbl.misc.bind
 import tools.aqua.stars.logic.kcmftbl.misc.freeze
-import kotlin.math.abs
+import tools.aqua.stars.verbal.experiments.*
 
-val VEHICLE_LEFT_BEHIND_OF_EGO : (TickData, Actor, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
+private val VEHICLE_LEFT_BEHIND_OF_EGO : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
 // Actor Positions
     (tick.ego.lane.laneId == lane_orange.laneId) &&
 
@@ -46,7 +43,7 @@ val VEHICLE_LEFT_BEHIND_OF_EGO : (TickData, Actor, Lane, Lane) -> Boolean = { ti
 // Lane Markings
             true}
 
-val VEHICLE_LEFT_OF_EGO : (TickData, Actor, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
+private val VEHICLE_LEFT_OF_EGO : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
 // Constraints
     tick.ego.doesNotAccelerate()   &&
 // Actor Positions
@@ -57,7 +54,7 @@ val VEHICLE_LEFT_OF_EGO : (TickData, Actor, Lane, Lane) -> Boolean = { tick, utk
 // Lane Markings
             true}
 
-val VEHICLE_LEFT_OF_EGO_COPY : (TickData, Actor, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
+private val VEHICLE_LEFT_FRONT_OF_EGO : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
 // Actor Positions
     (tick.ego.lane.laneId == lane_orange.laneId) &&
 
@@ -71,13 +68,13 @@ val VEHICLE_LEFT_OF_EGO_COPY : (TickData, Actor, Lane, Lane) -> Boolean = { tick
  *
  * Generated with MPS:VeRBAL
  */
-val gettingOvertaken = predicate<TickData>("Getting Overtaken") { tick ->
+val gettingovertaken = predicate<TickData>("Getting Overtaken") { tick ->
     eventually(tick) { tick ->
         exists(tick.vehicles) { utku ->
-            (tick.ego is Actor) &&
-                    (utku is Actor) && (utku != tick.ego) &&
-                    bind(tick.ego.lane.road.lanes) { lane_red ->
-                        bind(tick.ego.lane.road.lanes) { lane_orange ->
+            (tick.ego.vehicleType == VehicleType.CAR) &&
+                    (utku.vehicleType == VehicleType.CAR) && (utku != tick.ego) &&
+                    exists(tick.ego.lane.road.lanes) { lane_red ->
+                        exists(tick.ego.lane.road.lanes) { lane_orange ->
                             (lane_red != lane_orange)&&
 
                                     (abs(lane_red.laneId) == abs(lane_orange.laneId) - 1) &&
@@ -93,11 +90,11 @@ val gettingOvertaken = predicate<TickData>("Getting Overtaken") { tick ->
                                                                 until(tick, phi1={ tick ->
                                                                     VEHICLE_LEFT_OF_EGO(tick, utku, lane_red, lane_orange)
                                                                 }) { tick ->
-                                                                    VEHICLE_LEFT_OF_EGO_COPY(tick, utku, lane_red, lane_orange)
-                                                                    next(tick) {tick ->
-                                                                        until(tick, phi1 = {tick -> VEHICLE_LEFT_OF_EGO_COPY(tick, utku, lane_red, lane_orange)}) { tick ->
-                                                                            true
-                                                                        }}}}}}}}}}
+                                                                    freeze(tick) { vehicle_left_front_of_ego ->VEHICLE_LEFT_FRONT_OF_EGO(tick, utku, lane_red, lane_orange)
+                                                                        next(tick) {tick ->
+                                                                            until(tick, phi1 = {tick -> VEHICLE_LEFT_FRONT_OF_EGO(tick, utku, lane_red, lane_orange)}) { tick ->
+                                                                                true
+                                                                            }}}}}}}}}}}
         }
     }
 }
