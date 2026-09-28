@@ -49,11 +49,10 @@ private val NEXT_TO : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku,
 // Constraints
     utku.effVelocityInKmPH < 60
             &&
-            tick.ego.effVelocityInKmPH < 60
+        (tick.ego.effVelocityInKmPH < 60)
             &&
-            ( tick.ego.effVelocityInKmPH - utku.effVelocityInKmPH
-                    )
-    <= 20
+            (( tick.ego.effVelocityInKmPH - utku.effVelocityInKmPH )
+    <= 20)
         &&
 // Actor Positions
         (tick.ego.lane.laneId == lane_orange.laneId) &&

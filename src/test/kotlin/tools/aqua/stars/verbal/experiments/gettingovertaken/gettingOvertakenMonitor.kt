@@ -71,7 +71,7 @@ private val VEHICLE_LEFT_FRONT_OF_EGO : (TickData, Vehicle, Lane, Lane) -> Boole
  *
  * Generated with MPS:VeRBAL
  */
-val gettingovertaken = predicate<TickData>("Getting Overtaken") { tick ->
+val gettingovertakenmonitor = predicate<TickData>("Getting Overtaken") { tick ->
     eventually(tick) { tick ->
         exists(tick.vehicles) { utku ->
             (tick.ego.vehicleType == VehicleType.CAR) &&

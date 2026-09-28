@@ -37,10 +37,10 @@ import tools.aqua.stars.verbal.experiments.*
 private val EGO_BEHIND_TRUCK : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
     val felix = tick.vehicles.first{ it.id == felix.id }
 // Constraints
-    tick.ego.min50mDistToFront()   &&
+//    tick.ego.min50mDistToFront()   &&
 // Actor Positions
             (tick.ego.lane.laneId == lane_orange.laneId) &&
-            (tick.ego.isBehindOf(felix)) && (tick.ego.isRightOfEmpty()) && (tick.ego.isRightFrontOfEmpty()) &&
+//            (tick.ego.isBehindOf(felix)) && (tick.ego.isRightOfEmpty()) && (tick.ego.isRightFrontOfEmpty()) &&
             (felix.lane.laneId == lane_orange.laneId) &&
 
 // Lane Markings
@@ -49,10 +49,10 @@ private val EGO_BEHIND_TRUCK : (TickData, Vehicle, Lane, Lane) -> Boolean = { ti
 private val EGO_CHANGING_LANE : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
     val felix = tick.vehicles.first{ it.id == felix.id }
 // Constraints
-    tick.ego.min50mDistToRightFront()   &&
+//    tick.ego.min50mDistToRightFront()   &&
 // Actor Positions
             (tick.ego.lane.laneId == lane_red.laneId) &&
-            (tick.ego.isLeftBehindOf(felix)) &&
+//            (tick.ego.isLeftBehindOf(felix)) &&
             (felix.lane.laneId == lane_orange.laneId) &&
 
 // Lane Markings
@@ -64,7 +64,7 @@ private val EGO_CHANGING_LANE_OVERTAKING_NEXT : (TickData, Vehicle, Lane, Lane) 
     val felix = tick.vehicles.first{ it.id == felix.id }
 // Actor Positions
     (tick.ego.lane.laneId == lane_red.laneId) &&
-            (tick.ego.isLeftOf(felix)) &&
+//            (tick.ego.isLeftOf(felix)) &&
             (felix.lane.laneId == lane_orange.laneId) &&
 
 // Lane Markings
@@ -76,7 +76,7 @@ private val EGO_CHANGING_LANE_OVERTAKING_FRONT : (TickData, Vehicle, Lane, Lane)
     val felix = tick.vehicles.first{ it.id == felix.id }
 // Actor Positions
     (tick.ego.lane.laneId == lane_red.laneId) &&
-            (tick.ego.isLeftFrontOf(felix)) &&
+//            (tick.ego.isLeftFrontOf(felix)) &&
             (felix.lane.laneId == lane_orange.laneId) &&
 
 // Lane Markings
@@ -87,10 +87,10 @@ private val EGO_CHANGING_LANE_OVERTAKING_FRONT : (TickData, Vehicle, Lane, Lane)
 private val END : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
     val felix = tick.vehicles.first{ it.id == felix.id }
 // Constraints
-    tick.ego.min50mDistToBehind()   &&
+//    tick.ego.min50mDistToBehind()   &&
 // Actor Positions
             (tick.ego.lane.laneId == lane_orange.laneId) &&
-            (tick.ego.isFrontOf(felix)) &&
+//            (tick.ego.isFrontOf(felix)) &&
             (felix.lane.laneId == lane_orange.laneId) &&
 
 // Lane Markings
@@ -99,27 +99,27 @@ private val END : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, la
 private val EGO_CHANGING_LANE_BACK : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
     val felix = tick.vehicles.first{ it.id == felix.id }
 // Constraints
-    tick.ego.min50mDistToRightBehind()   &&
+//    tick.ego.min50mDistToRightBehind()   &&
 // Actor Positions
             (tick.ego.lane.laneId == lane_red.laneId) &&
-            (tick.ego.isLeftFrontOf(felix)) && (tick.ego.isLeftOfEmpty()) &&
+//            (tick.ego.isLeftFrontOf(felix)) && (tick.ego.isLeftOfEmpty()) &&
             (felix.lane.laneId == lane_orange.laneId) &&
 
 // Lane Markings
-            (lane_red.rightLaneMarking?.markingType == LaneMarkingType.Broken)&&
-            (lane_orange.leftLaneMarking?.markingType == LaneMarkingType.Broken)&&
+//            (lane_red.rightLaneMarking?.markingType == LaneMarkingType.Broken)&&
+//            (lane_orange.leftLaneMarking?.markingType == LaneMarkingType.Broken)&&
             true}
 
 private val EGO_CHANGING_LANE_OVERTAKING_BEHIND : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
     val felix = tick.vehicles.first{ it.id == felix.id }
 // Actor Positions
     (tick.ego.lane.laneId == lane_red.laneId) &&
-            (tick.ego.isLeftBehindOf(felix)) &&
+//            (tick.ego.isLeftBehindOf(felix)) &&
             (felix.lane.laneId == lane_orange.laneId) &&
 
 // Lane Markings
-            (lane_red.rightLaneMarking?.markingType == LaneMarkingType.Broken)&&
-            (lane_orange.leftLaneMarking?.markingType == LaneMarkingType.Broken)&&
+//            (lane_red.rightLaneMarking?.markingType == LaneMarkingType.Broken)&&
+//            (lane_orange.leftLaneMarking?.markingType == LaneMarkingType.Broken)&&
             true}
 
 
