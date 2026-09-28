@@ -1,6 +1,6 @@
 # Reproduction artifact of "From Traffic Rules to Executable Monitors: A Visual DSL for Specifying and Checking Driving Requirements"
 
-The reproduction data set contains the driving data from the CARLA simulator under `/recordings` and the generated monitors and test logic unter `/stars-verbal-experiments/src/test/kotlin/`.
+The reproduction data set contains the driving data from the CARLA simulator under `/recordings` and the generated monitors and test logic unter `/src/test/kotlin/`.
 
 ## Reproduction of experiments
 
@@ -17,4 +17,4 @@ Make sure the docker daemon is running, and docker can be accessed as a non-root
 Requires the following steps:
 
 - Install a Java runtime of at least v25
-- Run `./gradlew run` inside the `stars-verbal-experiments` directory
+- Run `./gradlew run` inside the directory
