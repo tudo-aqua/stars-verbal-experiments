@@ -36,7 +36,7 @@ import tools.aqua.stars.verbal.experiments.*
 
 private val START : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
 // Constraints
-    tick.ego.flasherOff()   &&
+    tick.ego.indicatorOff()   &&
 // Actor Positions
             (tick.ego.lane.laneId == lane_orange.laneId) &&
 
@@ -45,7 +45,7 @@ private val START : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lan
 
 private val TSP : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
 // Constraints
-    tick.ego.leftFlasherOn()   &&
+    tick.ego.leftIndicatorOn()   &&
             tick.ego.noSteering()   &&
 // Actor Positions
             (tick.ego.lane.laneId == lane_orange.laneId) &&
@@ -55,8 +55,8 @@ private val TSP : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_
 
 private val TLM : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
 // Constraints
-    tick.ego.leftFlasherOn()   &&
-            tick.ego.steeringLeft()   &&
+    tick.ego.leftIndicatorOn()   &&
+            tick.ego.steerLeft()   &&
 // Actor Positions
             (tick.ego.lane.laneId == lane_orange.laneId) &&
             (tick.ego.isRightOfEmpty()) &&
@@ -65,9 +65,9 @@ private val TLM : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_
 
 private val TSM1 : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
 // Constraints
-    tick.ego.leftFlasherOn()   &&
-            tick.ego.steeringLeft()   &&
-            tick.ego.touchesLaneMarkingLeft()   &&
+    tick.ego.leftIndicatorOn()   &&
+            tick.ego.steerLeft()   &&
+            tick.ego.touchLeftMarking()   &&
 // Actor Positions
             (tick.ego.lane.laneId == lane_orange.laneId) &&
             (tick.ego.isRightOfEmpty()) &&
@@ -76,9 +76,9 @@ private val TSM1 : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane
 
 private val TSM2 : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
 // Constraints
-    tick.ego.leftFlasherOn()   &&
-            tick.ego.steeringLeft()   &&
-            tick.ego.touchesLaneMarkingRight()   &&
+    tick.ego.leftIndicatorOn()   &&
+            tick.ego.steerLeft()   &&
+            tick.ego.touchRightMarking()   &&
 // Actor Positions
             (tick.ego.lane.laneId == lane_red.laneId) &&
 
@@ -87,7 +87,7 @@ private val TSM2 : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane
 
 private val TEP : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
 // Constraints
-    tick.ego.flasherOff()   &&
+    tick.ego.indicatorOff()   &&
 // Actor Positions
             (tick.ego.lane.laneId == lane_red.laneId) &&
 
@@ -96,8 +96,8 @@ private val TEP : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_
 
 private val TEM : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
 // Constraints
-    tick.ego.leftFlasherOn()   &&
-            ! ( tick.ego.touchesLaneMarkingLeft()  )
+    tick.ego.leftIndicatorOn()   &&
+            ! ( tick.ego.touchLeftMarking()  )
             &&
 // Actor Positions
             (tick.ego.lane.laneId == lane_red.laneId) &&
@@ -106,11 +106,11 @@ private val TEM : (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_
             true}
 
 
-/** Generated Predicate Lane Change
+/** Generated Predicate Lane Change Monitor
  *
  * Generated with MPS:VeRBAL
  */
-val lanechange = predicate<TickData>("Lane Change") { tick ->
+val lanechangemonitor = predicate<TickData>("Lane Change Monitor") { tick ->
     eventually(tick) { tick ->
         (tick.ego.vehicleType == VehicleType.CAR) &&
                 exists(tick.ego.lane.road.lanes) { lane_orange ->
@@ -150,10 +150,10 @@ val lanechange = predicate<TickData>("Lane Change") { tick ->
                                                                                                     until(tick, phi1={ tick ->
                                                                                                         TEM(tick, lane_orange, lane_red)
                                                                                                     }) { tick ->
-                                                                                                        freeze(tick) { tep ->TEP(tick, lane_orange, lane_red)
-                                                                                                            ( tep>= tem) &&(tep < tem + 0.5) &&next(tick) {tick ->
-                                                                                                                until(tick, phi1 = {tick -> TEP(tick, lane_orange, lane_red)}) { tick ->
-                                                                                                                    true
-                                                                                                                }}}}}}}}}}}}}}}}}}}}}}}
+                                                                                                        freeze(tick) { tep ->TEP(tick, lane_orange, lane_red) &&
+                                                                                                                ( tep>= tem) &&(tep < tem + 0.5) &&next(tick) {tick ->
+                                                                                                            until(tick, phi1 = {tick -> TEP(tick, lane_orange, lane_red)}) { tick ->
+                                                                                                                true
+                                                                                                            }}}}}}}}}}}}}}}}}}}}}}}
     }
 }

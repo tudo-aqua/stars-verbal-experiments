@@ -35,6 +35,7 @@ import tools.aqua.stars.logic.kcmftbl.misc.freeze
 import tools.aqua.stars.verbal.experiments.*
 
 private val START : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_orange, lane_red ->
+    val felix = tick.vehicles.first{ it.id == felix.id }
 // Actor Positions
     (tick.ego.lane.laneId == lane_orange.laneId) &&
             (tick.ego.isBehindOf(felix)) &&
@@ -44,6 +45,7 @@ private val START : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, 
             true}
 
 private val NEXT_TO : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_orange, lane_red ->
+    val felix = tick.vehicles.first{ it.id == felix.id }
 // Actor Positions
     (tick.ego.lane.laneId == lane_red.laneId) &&
             (tick.ego.isLeftOf(felix)) &&
@@ -55,6 +57,7 @@ private val NEXT_TO : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix
             true}
 
 private val IN_FRONT_OF : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_orange, lane_red ->
+    val felix = tick.vehicles.first{ it.id == felix.id }
 // Actor Positions
     (tick.ego.lane.laneId == lane_orange.laneId) &&
             (tick.ego.isFrontOf(felix)) &&
@@ -86,11 +89,11 @@ val overtakingastrucktrigger = predicate<TickData>("Overtaking as Truck Trigger"
                                                     freeze(tick) { next_to ->NEXT_TO(tick, felix, lane_orange, lane_red) &&
                                                             next(tick) { tick ->
                                                                 eventually(tick){ tick ->
-                                                                    freeze(tick) { in_front_of ->IN_FRONT_OF(tick, felix, lane_orange, lane_red)
-                                                                        next(tick) {tick ->
-                                                                            until(tick, phi1 = {tick -> IN_FRONT_OF(tick, felix, lane_orange, lane_red)}) { tick ->
-                                                                                true
-                                                                            }}}}}}}}}}}
+                                                                    freeze(tick) { in_front_of ->IN_FRONT_OF(tick, felix, lane_orange, lane_red) &&
+                                                                            next(tick) {tick ->
+                                                                                until(tick, phi1 = {tick -> IN_FRONT_OF(tick, felix, lane_orange, lane_red)}) { tick ->
+                                                                                    true
+                                                                                }}}}}}}}}}}
         }
     }
 }

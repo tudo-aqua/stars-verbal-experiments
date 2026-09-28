@@ -35,6 +35,7 @@ import tools.aqua.stars.logic.kcmftbl.misc.freeze
 import tools.aqua.stars.verbal.experiments.*
 
 private val EMERGENCY_LANE : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
+    val utku = tick.vehicles.first{ it.id == utku.id }
 // Constraints
     tick.ego.effVelocityInKmPH <= 10
             &&
@@ -50,11 +51,11 @@ private val EMERGENCY_LANE : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick
             true}
 
 
-/** Generated Predicate Emergency Lane in Traffic Jam Trigger
+/** Generated Predicate Emergency Lane Trigger
  *
  * Generated with MPS:VeRBAL
  */
-val emergencyLaneInTrafficJamTrigger = predicate<TickData>("Emergency Lane in Traffic Jam Trigger") { tick ->
+val emergencylanetrigger = predicate<TickData>("Emergency Lane Trigger") { tick ->
     eventually(tick) { tick ->
         exists(tick.vehicles) { utku ->
             (tick.ego.vehicleType == VehicleType.CAR) &&
@@ -66,11 +67,11 @@ val emergencyLaneInTrafficJamTrigger = predicate<TickData>("Emergency Lane in Tr
                                     (abs(lane_red.laneId) == abs(lane_orange.laneId) - 1) &&
                                     (abs(lane_orange.laneId) == abs(lane_red.laneId) + 1) &&
 
-                                    freeze(tick) { emergency_lane ->EMERGENCY_LANE(tick, utku, lane_red, lane_orange)
-                                        next(tick) {tick ->
-                                            until(tick, phi1 = {tick -> EMERGENCY_LANE(tick, utku, lane_red, lane_orange)}) { tick ->
-                                                true
-                                            }}}}}
+                                    freeze(tick) { emergency_lane ->EMERGENCY_LANE(tick, utku, lane_red, lane_orange) &&
+                                            next(tick) {tick ->
+                                                until(tick, phi1 = {tick -> EMERGENCY_LANE(tick, utku, lane_red, lane_orange)}) { tick ->
+                                                    true
+                                                }}}}}
         }
     }
 }

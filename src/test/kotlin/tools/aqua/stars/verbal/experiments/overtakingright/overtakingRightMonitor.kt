@@ -35,6 +35,7 @@ import tools.aqua.stars.logic.kcmftbl.misc.freeze
 import tools.aqua.stars.verbal.experiments.*
 
 private val START : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
+    val utku = tick.vehicles.first{ it.id == utku.id }
 // Actor Positions
     (tick.ego.lane.laneId == lane_orange.laneId) &&
             (tick.ego.isRightBehindOf(utku)) &&
@@ -44,12 +45,15 @@ private val START : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku, l
             true}
 
 private val NEXT_TO : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
+    val utku = tick.vehicles.first{ it.id == utku.id }
 // Constraints
     utku.effVelocityInKmPH < 60
             &&
             tick.ego.effVelocityInKmPH < 60
             &&
-            ( tick.ego.effVelocityInKmPH - utku.effVelocityInKmPH) <= 20
+            ( tick.ego.effVelocityInKmPH - utku.effVelocityInKmPH
+                    )
+    <= 20
         &&
 // Actor Positions
         (tick.ego.lane.laneId == lane_orange.laneId) &&
@@ -60,6 +64,7 @@ private val NEXT_TO : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku,
         true}
 
 private val OVERTAKEN : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
+    val utku = tick.vehicles.first{ it.id == utku.id }
 // Actor Positions
     (tick.ego.lane.laneId == lane_orange.laneId) &&
             (tick.ego.isRightFrontOf(utku)) &&
@@ -97,11 +102,11 @@ val overtakingrightmonitor = predicate<TickData>("Overtaking Right Monitor") { t
                                                                 until(tick, phi1={ tick ->
                                                                     NEXT_TO(tick, utku, lane_red, lane_orange)
                                                                 }) { tick ->
-                                                                    freeze(tick) { overtaken ->OVERTAKEN(tick, utku, lane_red, lane_orange)
-                                                                        next(tick) {tick ->
-                                                                            until(tick, phi1 = {tick -> OVERTAKEN(tick, utku, lane_red, lane_orange)}) { tick ->
-                                                                                true
-                                                                            }}}}}}}}}}}
+                                                                    freeze(tick) { overtaken ->OVERTAKEN(tick, utku, lane_red, lane_orange) &&
+                                                                            next(tick) {tick ->
+                                                                                until(tick, phi1 = {tick -> OVERTAKEN(tick, utku, lane_red, lane_orange)}) { tick ->
+                                                                                    true
+                                                                                }}}}}}}}}}}
         }
     }
 }

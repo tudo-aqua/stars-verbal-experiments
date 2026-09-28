@@ -35,8 +35,9 @@ import tools.aqua.stars.logic.kcmftbl.misc.freeze
 import tools.aqua.stars.verbal.experiments.*
 
 private val EGO_BEHIND_TRUCK : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
+    val felix = tick.vehicles.first{ it.id == felix.id }
 // Constraints
-    tick.ego.distanceToFrontGreaterThan50Meters()   &&
+    tick.ego.min50mDistToFront()   &&
 // Actor Positions
             (tick.ego.lane.laneId == lane_orange.laneId) &&
             (tick.ego.isBehindOf(felix)) && (tick.ego.isRightOfEmpty()) && (tick.ego.isRightFrontOfEmpty()) &&
@@ -46,8 +47,9 @@ private val EGO_BEHIND_TRUCK : (TickData, Vehicle, Lane, Lane) -> Boolean = { ti
             true}
 
 private val EGO_CHANGING_LANE : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
+    val felix = tick.vehicles.first{ it.id == felix.id }
 // Constraints
-    tick.ego.distanceToRightFrontGreaterThan50Meters()   &&
+    tick.ego.min50mDistToRightFront()   &&
 // Actor Positions
             (tick.ego.lane.laneId == lane_red.laneId) &&
             (tick.ego.isLeftBehindOf(felix)) &&
@@ -59,6 +61,7 @@ private val EGO_CHANGING_LANE : (TickData, Vehicle, Lane, Lane) -> Boolean = { t
             true}
 
 private val EGO_CHANGING_LANE_OVERTAKING_NEXT : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
+    val felix = tick.vehicles.first{ it.id == felix.id }
 // Actor Positions
     (tick.ego.lane.laneId == lane_red.laneId) &&
             (tick.ego.isLeftOf(felix)) &&
@@ -70,6 +73,7 @@ private val EGO_CHANGING_LANE_OVERTAKING_NEXT : (TickData, Vehicle, Lane, Lane) 
             true}
 
 private val EGO_CHANGING_LANE_OVERTAKING_FRONT : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
+    val felix = tick.vehicles.first{ it.id == felix.id }
 // Actor Positions
     (tick.ego.lane.laneId == lane_red.laneId) &&
             (tick.ego.isLeftFrontOf(felix)) &&
@@ -81,8 +85,9 @@ private val EGO_CHANGING_LANE_OVERTAKING_FRONT : (TickData, Vehicle, Lane, Lane)
             true}
 
 private val END : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
+    val felix = tick.vehicles.first{ it.id == felix.id }
 // Constraints
-    tick.ego.distanceToBehindGreaterThan50Meters()   &&
+    tick.ego.min50mDistToBehind()   &&
 // Actor Positions
             (tick.ego.lane.laneId == lane_orange.laneId) &&
             (tick.ego.isFrontOf(felix)) &&
@@ -92,11 +97,12 @@ private val END : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, la
             true}
 
 private val EGO_CHANGING_LANE_BACK : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
+    val felix = tick.vehicles.first{ it.id == felix.id }
 // Constraints
-    tick.ego.distanceToRightBehindGreaterThan50Meters()   &&
+    tick.ego.min50mDistToRightBehind()   &&
 // Actor Positions
             (tick.ego.lane.laneId == lane_red.laneId) &&
-            (tick.ego.isLeftFrontOf(felix)) &&
+            (tick.ego.isLeftFrontOf(felix)) && (tick.ego.isLeftOfEmpty()) &&
             (felix.lane.laneId == lane_orange.laneId) &&
 
 // Lane Markings
@@ -105,6 +111,7 @@ private val EGO_CHANGING_LANE_BACK : (TickData, Vehicle, Lane, Lane) -> Boolean 
             true}
 
 private val EGO_CHANGING_LANE_OVERTAKING_BEHIND : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, felix, lane_red, lane_orange ->
+    val felix = tick.vehicles.first{ it.id == felix.id }
 // Actor Positions
     (tick.ego.lane.laneId == lane_red.laneId) &&
             (tick.ego.isLeftBehindOf(felix)) &&
@@ -162,11 +169,11 @@ val overtakingastruckmonitor = predicate<TickData>("Overtaking as Truck Monitor"
                                                                                                                                 until(tick, phi1={ tick ->
                                                                                                                                     EGO_CHANGING_LANE_BACK(tick, felix, lane_red, lane_orange)
                                                                                                                                 }) { tick ->
-                                                                                                                                    freeze(tick) { end ->END(tick, felix, lane_red, lane_orange)
-                                                                                                                                        ( end>= ego_changing_lane) &&(end < ego_changing_lane + 45) &&next(tick) {tick ->
-                                                                                                                                            until(tick, phi1 = {tick -> END(tick, felix, lane_red, lane_orange)}) { tick ->
-                                                                                                                                                true
-                                                                                                                                            }}}}}}}}}}}}}}}}}}}}}}}
+                                                                                                                                    freeze(tick) { end ->END(tick, felix, lane_red, lane_orange) &&
+                                                                                                                                            ( end>= ego_changing_lane) &&(end < ego_changing_lane + 45) &&next(tick) {tick ->
+                                                                                                                                        until(tick, phi1 = {tick -> END(tick, felix, lane_red, lane_orange)}) { tick ->
+                                                                                                                                            true
+                                                                                                                                        }}}}}}}}}}}}}}}}}}}}}}}
         }
     }
 }

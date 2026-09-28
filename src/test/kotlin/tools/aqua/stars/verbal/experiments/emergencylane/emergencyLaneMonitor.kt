@@ -27,7 +27,6 @@ package tools.aqua.stars.verbal.experiments.emergencylane
 import kotlin.math.abs
 import tools.aqua.stars.core.evaluation.Predicate.Companion.predicate
 import tools.aqua.stars.data.av.dataclasses.*
-import tools.aqua.stars.logic.kcmftbl.*
 import tools.aqua.stars.logic.kcmftbl.firstorder.exists
 import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
@@ -36,6 +35,7 @@ import tools.aqua.stars.logic.kcmftbl.misc.freeze
 import tools.aqua.stars.verbal.experiments.*
 
 private val START : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
+    val utku = tick.vehicles.first{ it.id == utku.id }
 // Constraints
     tick.ego.effVelocityInKmPH > 10
             &&
@@ -48,8 +48,9 @@ private val START : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku, l
             true}
 
 private val EMERGENCY_LANE_ : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
+    val utku = tick.vehicles.first{ it.id == utku.id }
 // Constraints
-    tick.ego.touchesLaneMarkingLeft()   &&
+    tick.ego.touchLeftMarking()   &&
             tick.ego.effVelocityInKmPH <= 10
             &&
             utku.effVelocityInKmPH <= 10
@@ -60,15 +61,14 @@ private val EMERGENCY_LANE_ : (TickData, Vehicle, Lane, Lane) -> Boolean = { tic
             (utku.lane.laneId == lane_red.laneId) &&
 
 // Lane Markings
-            (lane_red.rightLaneMarking?.markingType == LaneMarkingType.Broken)&&
             true}
 
 
-/** Generated Predicate Emergency Lane in Traffic Jam
+/** Generated Predicate Emergency Lane Monitor
  *
  * Generated with MPS:VeRBAL
  */
-val emergencyLaneInTrafficJamMonitor = predicate<TickData>("Emergency Lane in Traffic Jam") { tick ->
+val emergencylanemonitor = predicate<TickData>("Emergency Lane Monitor") { tick ->
     eventually(tick) { tick ->
         exists(tick.vehicles) { utku ->
             (tick.ego.vehicleType == VehicleType.CAR) &&
@@ -85,11 +85,11 @@ val emergencyLaneInTrafficJamMonitor = predicate<TickData>("Emergency Lane in Tr
                                                 until(tick, phi1={ tick ->
                                                     START(tick, utku, lane_red, lane_orange)
                                                 }) { tick ->
-                                                    freeze(tick) { emergency_lane_ ->EMERGENCY_LANE_(tick, utku, lane_red, lane_orange)
-                                                        next(tick) {tick ->
-                                                            until(tick, phi1 = {tick -> EMERGENCY_LANE_(tick, utku, lane_red, lane_orange)}) { tick ->
-                                                                true
-                                                            }}}}}}}}
+                                                    freeze(tick) { emergency_lane_ ->EMERGENCY_LANE_(tick, utku, lane_red, lane_orange) &&
+                                                            next(tick) {tick ->
+                                                                until(tick, phi1 = {tick -> EMERGENCY_LANE_(tick, utku, lane_red, lane_orange)}) { tick ->
+                                                                    true
+                                                                }}}}}}}}
         }
     }
 }

@@ -68,10 +68,10 @@ val lanechangetrigger = predicate<TickData>("Lane Change Trigger") { tick ->
                                             until(tick, phi1={ tick ->
                                                 START(tick, lane_orange, lane_red)
                                             }) { tick ->
-                                                freeze(tick) { end ->END(tick, lane_orange, lane_red)
-                                                    next(tick) {tick ->
-                                                        until(tick, phi1 = {tick -> END(tick, lane_orange, lane_red)}) { tick ->
-                                                            true
-                                                        }}}}}}}}
+                                                freeze(tick) { end ->END(tick, lane_orange, lane_red) &&
+                                                        next(tick) {tick ->
+                                                            until(tick, phi1 = {tick -> END(tick, lane_orange, lane_red)}) { tick ->
+                                                                true
+                                                            }}}}}}}}
     }
 }

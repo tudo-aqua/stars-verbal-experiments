@@ -35,6 +35,7 @@ import tools.aqua.stars.logic.kcmftbl.misc.freeze
 import tools.aqua.stars.verbal.experiments.*
 
 private val VEHICLE_LEFT_BEHIND_OF_EGO : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
+    val utku = tick.vehicles.first{ it.id == utku.id }
 // Actor Positions
     (tick.ego.lane.laneId == lane_orange.laneId) &&
 
@@ -44,8 +45,9 @@ private val VEHICLE_LEFT_BEHIND_OF_EGO : (TickData, Vehicle, Lane, Lane) -> Bool
             true}
 
 private val VEHICLE_LEFT_OF_EGO : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
+    val utku = tick.vehicles.first{ it.id == utku.id }
 // Constraints
-    tick.ego.doesNotAccelerate()   &&
+    tick.ego.noAcceleration()   &&
 // Actor Positions
             (tick.ego.lane.laneId == lane_orange.laneId) &&
 
@@ -55,6 +57,7 @@ private val VEHICLE_LEFT_OF_EGO : (TickData, Vehicle, Lane, Lane) -> Boolean = {
             true}
 
 private val VEHICLE_LEFT_FRONT_OF_EGO : (TickData, Vehicle, Lane, Lane) -> Boolean = { tick, utku, lane_red, lane_orange ->
+    val utku = tick.vehicles.first{ it.id == utku.id }
 // Actor Positions
     (tick.ego.lane.laneId == lane_orange.laneId) &&
 
@@ -90,11 +93,11 @@ val gettingovertaken = predicate<TickData>("Getting Overtaken") { tick ->
                                                                 until(tick, phi1={ tick ->
                                                                     VEHICLE_LEFT_OF_EGO(tick, utku, lane_red, lane_orange)
                                                                 }) { tick ->
-                                                                    freeze(tick) { vehicle_left_front_of_ego ->VEHICLE_LEFT_FRONT_OF_EGO(tick, utku, lane_red, lane_orange)
-                                                                        next(tick) {tick ->
-                                                                            until(tick, phi1 = {tick -> VEHICLE_LEFT_FRONT_OF_EGO(tick, utku, lane_red, lane_orange)}) { tick ->
-                                                                                true
-                                                                            }}}}}}}}}}}
+                                                                    freeze(tick) { vehicle_left_front_of_ego ->VEHICLE_LEFT_FRONT_OF_EGO(tick, utku, lane_red, lane_orange) &&
+                                                                            next(tick) {tick ->
+                                                                                until(tick, phi1 = {tick -> VEHICLE_LEFT_FRONT_OF_EGO(tick, utku, lane_red, lane_orange)}) { tick ->
+                                                                                    true
+                                                                                }}}}}}}}}}}
         }
     }
 }
