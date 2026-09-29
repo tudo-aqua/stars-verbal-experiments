@@ -139,7 +139,7 @@ val lanechangemonitor =
                                       ) { tick ->
                                         freeze(tick) { tlm ->
                                           TLM(tick, lane_orange, lane_red) &&
-                                              (tlm > tsp + 1) &&
+                                              (tlm >= tsp + 1) &&
                                               (tlm < Double.MAX_VALUE) &&
                                               next(tick) { tick ->
                                                 until(
@@ -150,8 +150,8 @@ val lanechangemonitor =
                                                 ) { tick ->
                                                   freeze(tick) { tsm1 ->
                                                     TSM1(tick, lane_orange, lane_red) &&
-                                                        (tsm1 > tsp + 3) &&
-                                                        (tsm1 < tsp + 5) &&
+                                                        (tsm1 >= tsp + 3) &&
+                                                        (tsm1 <= tsp + 5) &&
                                                         next(tick) { tick ->
                                                           until(
                                                               tick,
@@ -200,7 +200,7 @@ val lanechangemonitor =
                                                                                   ) &&
                                                                                       (tep >=
                                                                                           tem) &&
-                                                                                      (tep <
+                                                                                      (tep <=
                                                                                           tem +
                                                                                               0.5) &&
                                                                                       next(tick) {
