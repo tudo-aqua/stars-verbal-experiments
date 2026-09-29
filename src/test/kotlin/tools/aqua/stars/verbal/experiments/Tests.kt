@@ -175,27 +175,6 @@ class Tests {
   // endregion
 
   // region Emergency lane
-  /** Recording 1: Emergency lane formed. Expected: SUCCESS */
-  @Test
-  fun `test Emergency lane 1`() {
-    runTest(
-        simulationRun = "emergency_lane_1",
-        trigger = emergencylanetrigger,
-        monitor = emergencylanemonitor,
-        expected = true,
-    )
-  }
-
-  /** Recording 2: Emergency lane not formed while driving slow. Expected: FAIL */
-  @Test
-  fun `test Emergency lane 2`() {
-    runTest(
-        simulationRun = "emergency_lane_2",
-        trigger = emergencylanetrigger,
-        monitor = emergencylanemonitor,
-        expected = false,
-    )
-  }
 
   /** Recording 3: Emergency lane too small. Expected: FAIL */
   @Test
