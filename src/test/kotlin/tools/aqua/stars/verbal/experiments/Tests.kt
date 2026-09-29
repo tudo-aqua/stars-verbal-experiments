@@ -36,7 +36,7 @@ import tools.aqua.stars.verbal.experiments.overtakingright.overtakingRightMonito
 import tools.aqua.stars.verbal.experiments.overtakingright.overtakingRightTrigger
 
 /** Directory holding the manually-labeled CARLA recordings. */
-const val INPUT_DIRECTORY = "/home/dominik/Nextcloud/Uni/VeRBAL CARLA recordings/"
+const val INPUT_DIRECTORY = "D:\\github\\aqua\\stars-verbal-experiments\\VeRBAL CARLA recordings"
 
 class Tests {
   // region Lane Change Example
