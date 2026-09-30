@@ -259,19 +259,3 @@ class Tests {
           }
   // endregion
 }
-
-fun main() {
-  val simulationRun = "lane_change_1"
-  val tick =
-      loadTicks(
-              mapDataFile = Path("${INPUT_DIRECTORY}/static_data_Town04.zip"),
-              dynamicDataFile =
-                  Path("${INPUT_DIRECTORY}/${simulationRun}/dynamic_data_${simulationRun}.zip"),
-              bufferSize = -1,
-          )
-          .first()
-
-  val c = tick.forward().map { it.ego.laneMarkingContacts to it.ego.steeringAngle }
-
-  println()
-}
