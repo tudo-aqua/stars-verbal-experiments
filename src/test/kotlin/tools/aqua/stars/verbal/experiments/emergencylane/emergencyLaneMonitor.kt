@@ -15,35 +15,95 @@
  * limitations under the License.
  */
 
+@file:Suppress("SimplifyBooleanWithConstants", "USELESS_IS_CHECK", "LocalVariableName", "unused")
+
 package tools.aqua.stars.verbal.experiments.emergencylane
 
+/**
+ * This file was generated with the MPS language Verbal
+ *
+ * WARNING: Do no change content of this file! All changes will be overwritten on next generation.
+ */
+import kotlin.math.abs
 import tools.aqua.stars.core.evaluation.Predicate.Companion.predicate
-import tools.aqua.stars.data.av.dataclasses.ContactSide
-import tools.aqua.stars.data.av.dataclasses.TickData
+import tools.aqua.stars.data.av.dataclasses.*
+import tools.aqua.stars.logic.kcmftbl.firstorder.exists
 import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
 import tools.aqua.stars.logic.kcmftbl.future.until
 import tools.aqua.stars.logic.kcmftbl.misc.freeze
+import tools.aqua.stars.verbal.experiments.*
 
-private val M1: (TickData) -> Boolean = { tick -> tick.ego.effVelocityInKmPH > 10 }
+private val START: (TickData, Vehicle, Lane, Lane) -> Boolean =
+    { tick, utku, lane_red, lane_orange ->
+      val utku = tick.vehicles.first { it.id == utku.id }
+      // Constraints
+      tick.ego.effVelocityInKmPH > 10 &&
+          // Actor Positions
+          (tick.ego.lane.laneId == lane_red.laneId) &&
+          (tick.ego.isBehindOf(utku)) &&
+          (utku.lane.laneId == lane_red.laneId) &&
 
-private val M2: (TickData) -> Boolean = { tick ->
-  tick.ego.effVelocityInKmPH <= 10 &&
-      tick.ego.laneMarkingContacts.any {
-        it.laneId == tick.ego.lane.laneId && it.side == ContactSide.LEFT
-      }
-}
+          // Lane Markings
+          true
+    }
 
-val emergencyLaneMonitor =
-    predicate<TickData>("emergencyLane") { tick ->
+private val EMERGENCY_LANE_: (TickData, Vehicle, Lane, Lane) -> Boolean =
+    { tick, utku, lane_red, lane_orange ->
+      val utku = tick.vehicles.first { it.id == utku.id }
+      // Constraints
+      tick.ego.touchLeftMarking() &&
+          tick.ego.effVelocityInKmPH <= 10 &&
+          utku.effVelocityInKmPH <= 10 &&
+          // Actor Positions
+          (tick.ego.lane.laneId == lane_red.laneId) &&
+          (tick.ego.isBehindOf(utku)) &&
+          (utku.lane.laneId == lane_red.laneId) &&
+
+          // Lane Markings
+          true
+    }
+
+/**
+ * Generated Predicate Emergency Lane Monitor
+ *
+ * Generated with MPS:VeRBAL
+ */
+val emergencylanemonitor =
+    predicate<TickData>("Emergency Lane Monitor") { tick ->
       eventually(tick) { tick ->
-        freeze(tick) { t1 ->
-          M1(tick) &&
-              next(tick) { tick ->
-                until(tick, phi1 = { tick -> M1(tick) }) { tick ->
-                  freeze(tick) { t2 ->
-                    M2(tick) && until(tick, phi1 = { tick -> M2(tick) }) { tick -> true }
-                  }
+        exists(tick.vehicles) { utku ->
+          (tick.ego.vehicleType == VehicleType.CAR) &&
+              (utku.vehicleType == VehicleType.CAR) &&
+              (utku != tick.ego) &&
+              exists(tick.ego.lane.road.lanes) { lane_red ->
+                exists(tick.ego.lane.road.lanes) { lane_orange ->
+                  (lane_red != lane_orange) &&
+                      (abs(lane_red.laneId) == abs(lane_orange.laneId) - 1) &&
+                      (abs(lane_orange.laneId) == abs(lane_red.laneId) + 1) &&
+                      freeze(tick) { start ->
+                        START(tick, utku, lane_red, lane_orange) &&
+                            next(tick) { tick ->
+                              until(
+                                  tick,
+                                  phi1 = { tick -> START(tick, utku, lane_red, lane_orange) },
+                              ) { tick ->
+                                freeze(tick) { emergency_lane_ ->
+                                  EMERGENCY_LANE_(tick, utku, lane_red, lane_orange) &&
+                                      next(tick) { tick ->
+                                        until(
+                                            tick,
+                                            phi1 = { tick ->
+                                              EMERGENCY_LANE_(tick, utku, lane_red, lane_orange)
+                                            },
+                                        ) { tick ->
+                                          true
+                                        }
+                                      }
+                                }
+                              }
+                            }
+                      }
                 }
               }
         }

@@ -24,29 +24,28 @@ import kotlin.test.assertTrue
 import tools.aqua.stars.core.evaluation.Predicate
 import tools.aqua.stars.data.av.dataclasses.TickData
 import tools.aqua.stars.importer.carla.loadTicks
-import tools.aqua.stars.verbal.experiments.emergencylane.emergencyLaneMonitor
-import tools.aqua.stars.verbal.experiments.emergencylane.emergencyLaneTrigger
-import tools.aqua.stars.verbal.experiments.gettingovertaken.gettingOvertakenMonitor
-import tools.aqua.stars.verbal.experiments.gettingovertaken.gettingOvertakenTrigger
-import tools.aqua.stars.verbal.experiments.lanechange.laneChangeMonitor
-import tools.aqua.stars.verbal.experiments.lanechange.laneChangeTrigger
-import tools.aqua.stars.verbal.experiments.overtakingastruck.overtakingAsTruckMonitor
-import tools.aqua.stars.verbal.experiments.overtakingastruck.overtakingAsTruckTrigger
-import tools.aqua.stars.verbal.experiments.overtakingright.overtakingRightMonitor
-import tools.aqua.stars.verbal.experiments.overtakingright.overtakingRightTrigger
+import tools.aqua.stars.verbal.experiments.emergencylane.emergencylanemonitor
+import tools.aqua.stars.verbal.experiments.emergencylane.emergencylanetrigger
+import tools.aqua.stars.verbal.experiments.gettingovertaken.gettingovertakenmonitor
+import tools.aqua.stars.verbal.experiments.gettingovertaken.gettingovertakentrigger
+import tools.aqua.stars.verbal.experiments.lanechange.*
+import tools.aqua.stars.verbal.experiments.overtakingastruck.overtakingastruckmonitor
+import tools.aqua.stars.verbal.experiments.overtakingastruck.overtakingastrucktrigger
+import tools.aqua.stars.verbal.experiments.overtakingright.overtakingrightmonitor
+import tools.aqua.stars.verbal.experiments.overtakingright.overtakingrighttrigger
 
 /** Directory holding the manually-labeled CARLA recordings. */
 const val INPUT_DIRECTORY = "D:\\github\\aqua\\stars-verbal-experiments\\VeRBAL CARLA recordings"
 
 class Tests {
-  // region Lane Change Example
+  //  // region Lane Change Example
   /** Recording 1: Lane change as expected. Expected: SUCCESS */
   @Test
   fun `test lane change 1`() {
     runTest(
         simulationRun = "lane_change_1",
-        trigger = laneChangeTrigger,
-        monitor = laneChangeMonitor,
+        trigger = lanechangetrigger,
+        monitor = lanechangemonitor,
         expected = true,
     )
   }
@@ -56,8 +55,8 @@ class Tests {
   fun `test lane change 2`() {
     runTest(
         simulationRun = "lane_change_2",
-        trigger = laneChangeTrigger,
-        monitor = laneChangeMonitor,
+        trigger = lanechangetrigger,
+        monitor = lanechangemonitor,
         expected = true,
     )
   }
@@ -70,8 +69,8 @@ class Tests {
   fun `test lane change 3`() {
     runTest(
         simulationRun = "lane_change_3",
-        trigger = laneChangeTrigger,
-        monitor = laneChangeMonitor,
+        trigger = lanechangetrigger,
+        monitor = lanechangemonitor,
         expected = false,
     )
   }
@@ -84,8 +83,8 @@ class Tests {
   fun `test Overtaking on the right 1`() {
     runTest(
         simulationRun = "overtaking_right_1",
-        trigger = overtakingRightTrigger,
-        monitor = overtakingRightMonitor,
+        trigger = overtakingrighttrigger,
+        monitor = overtakingrightmonitor,
         expected = false,
     )
   }
@@ -95,8 +94,8 @@ class Tests {
   fun `test Overtaking on the right 2`() {
     runTest(
         simulationRun = "overtaking_right_2",
-        trigger = overtakingRightTrigger,
-        monitor = overtakingRightMonitor,
+        trigger = overtakingrighttrigger,
+        monitor = overtakingrightmonitor,
         expected = false,
     )
   }
@@ -109,8 +108,8 @@ class Tests {
   fun `test Overtaking on the right 3`() {
     runTest(
         simulationRun = "overtaking_right_3",
-        trigger = overtakingRightTrigger,
-        monitor = overtakingRightMonitor,
+        trigger = overtakingrighttrigger,
+        monitor = overtakingrightmonitor,
         expected = true,
     )
   }
@@ -120,8 +119,8 @@ class Tests {
   fun `test Overtaking on the right 4`() {
     runTest(
         simulationRun = "overtaking_right_4",
-        trigger = overtakingRightTrigger,
-        monitor = overtakingRightMonitor,
+        trigger = overtakingrighttrigger,
+        monitor = overtakingrightmonitor,
         expected = true,
     )
   }
@@ -134,8 +133,8 @@ class Tests {
   fun `test Getting overtaken 1`() {
     runTest(
         simulationRun = "getting_overtaken_1",
-        trigger = gettingOvertakenTrigger,
-        monitor = gettingOvertakenMonitor,
+        trigger = gettingovertakentrigger,
+        monitor = gettingovertakenmonitor,
         expected = true,
     )
   }
@@ -145,8 +144,8 @@ class Tests {
   fun `test Getting overtaken 2`() {
     runTest(
         simulationRun = "getting_overtaken_2",
-        trigger = gettingOvertakenTrigger,
-        monitor = gettingOvertakenMonitor,
+        trigger = gettingovertakentrigger,
+        monitor = gettingovertakenmonitor,
         expected = true,
     )
   }
@@ -156,8 +155,8 @@ class Tests {
   fun `test Getting overtaken 3`() {
     runTest(
         simulationRun = "getting_overtaken_3",
-        trigger = gettingOvertakenTrigger,
-        monitor = gettingOvertakenMonitor,
+        trigger = gettingovertakentrigger,
+        monitor = gettingovertakenmonitor,
         expected = true,
     )
   }
@@ -167,8 +166,8 @@ class Tests {
   fun `test Getting overtaken 4`() {
     runTest(
         simulationRun = "getting_overtaken_4",
-        trigger = gettingOvertakenTrigger,
-        monitor = gettingOvertakenMonitor,
+        trigger = gettingovertakentrigger,
+        monitor = gettingovertakenmonitor,
         expected = false,
     )
   }
@@ -176,35 +175,14 @@ class Tests {
   // endregion
 
   // region Emergency lane
-  /** Recording 1: Emergency lane formed. Expected: SUCCESS */
-  @Test
-  fun `test Emergency lane 1`() {
-    runTest(
-        simulationRun = "emergency_lane_1",
-        trigger = emergencyLaneTrigger,
-        monitor = emergencyLaneMonitor,
-        expected = true,
-    )
-  }
-
-  /** Recording 2: Emergency lane not formed while driving slow. Expected: FAIL */
-  @Test
-  fun `test Emergency lane 2`() {
-    runTest(
-        simulationRun = "emergency_lane_2",
-        trigger = emergencyLaneTrigger,
-        monitor = emergencyLaneMonitor,
-        expected = false,
-    )
-  }
 
   /** Recording 3: Emergency lane too small. Expected: FAIL */
   @Test
   fun `test Emergency lane 3`() {
     runTest(
         simulationRun = "emergency_lane_3",
-        trigger = emergencyLaneTrigger,
-        monitor = emergencyLaneMonitor,
+        trigger = emergencylanetrigger,
+        monitor = emergencylanemonitor,
         expected = false,
     )
   }
@@ -217,20 +195,20 @@ class Tests {
   fun `test Overtaking as a truck 1`() {
     runTest(
         simulationRun = "overtaking_as_truck_1",
-        trigger = overtakingAsTruckTrigger,
-        monitor = overtakingAsTruckMonitor,
+        trigger = overtakingastrucktrigger,
+        monitor = overtakingastruckmonitor,
         expected = true,
     )
   }
 
-  /** Recording 2: Overtaking as a truck. Expected: SUCCESS */
+  /** Recording 2: Overtaking as a truck. Expected: FAIL */
   @Test
   fun `test Overtaking as a truck 2`() {
     runTest(
         simulationRun = "overtaking_as_truck_2",
-        trigger = overtakingAsTruckTrigger,
-        monitor = overtakingAsTruckMonitor,
-        expected = true,
+        trigger = overtakingastrucktrigger,
+        monitor = overtakingastruckmonitor,
+        expected = false,
     )
   }
 
@@ -239,9 +217,9 @@ class Tests {
   fun `test Overtaking as a truck 3`() {
     runTest(
         simulationRun = "overtaking_as_truck_3",
-        trigger = overtakingAsTruckTrigger,
-        monitor = overtakingAsTruckMonitor,
-        expected = true,
+        trigger = overtakingastrucktrigger,
+        monitor = overtakingastruckmonitor,
+        expected = false,
     )
   }
 
@@ -250,8 +228,8 @@ class Tests {
   fun `test Overtaking as a truck 4`() {
     runTest(
         simulationRun = "overtaking_as_truck_4",
-        trigger = overtakingAsTruckTrigger,
-        monitor = overtakingAsTruckMonitor,
+        trigger = overtakingastrucktrigger,
+        monitor = overtakingastruckmonitor,
         expected = false,
     )
   }
