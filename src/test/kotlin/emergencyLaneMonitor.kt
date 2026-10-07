@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The STARS VeRBAL Experiments Authors
+ * Copyright 2026 Anonymous Authors
  * SPDX-License-Identifier: Apache-2.0
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,10 +17,8 @@
 
 @file:Suppress("SimplifyBooleanWithConstants", "USELESS_IS_CHECK", "LocalVariableName", "unused")
 
-package tools.aqua.stars.verbal.experiments.emergencylane
-
 /**
- * This file was generated with the MPS language Verbal
+ * This file was generated with the MPS language ANONYMIZED
  *
  * WARNING: Do no change content of this file! All changes will be overwritten on next generation.
  */
@@ -32,13 +30,27 @@ import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
 import tools.aqua.stars.logic.kcmftbl.future.until
 import tools.aqua.stars.logic.kcmftbl.misc.freeze
-import tools.aqua.stars.verbal.experiments.*
 
-private val EMERGENCY_LANE: (TickData, Vehicle, Lane, Lane) -> Boolean =
+private val START: (TickData, Vehicle, Lane, Lane) -> Boolean =
     { tick, utku, lane_red, lane_orange ->
       val utku = tick.vehicles.first { it.id == utku.id }
       // Constraints
-      tick.ego.effVelocityInKmPH <= 10 &&
+      tick.ego.effVelocityInKmPH > 10 &&
+          // Actor Positions
+          (tick.ego.lane.laneId == lane_red.laneId) &&
+          (tick.ego.isBehindOf(utku)) &&
+          (utku.lane.laneId == lane_red.laneId) &&
+
+          // Lane Markings
+          true
+    }
+
+private val EMERGENCY_LANE_: (TickData, Vehicle, Lane, Lane) -> Boolean =
+    { tick, utku, lane_red, lane_orange ->
+      val utku = tick.vehicles.first { it.id == utku.id }
+      // Constraints
+      tick.ego.touchLeftMarking() &&
+          tick.ego.effVelocityInKmPH <= 10 &&
           utku.effVelocityInKmPH <= 10 &&
           // Actor Positions
           (tick.ego.lane.laneId == lane_red.laneId) &&
@@ -46,17 +58,16 @@ private val EMERGENCY_LANE: (TickData, Vehicle, Lane, Lane) -> Boolean =
           (utku.lane.laneId == lane_red.laneId) &&
 
           // Lane Markings
-          (lane_red.rightLaneMarking?.markingType == LaneMarkingType.Broken) &&
           true
     }
 
 /**
- * Generated Predicate Emergency Lane Trigger
+ * Generated Predicate Emergency Lane Monitor
  *
- * Generated with MPS:VeRBAL
+ * Generated with MPS:ANONYMIZED
  */
-val emergencylanetrigger =
-    predicate<TickData>("Emergency Lane Trigger") { tick ->
+val emergencylanemonitor =
+    predicate<TickData>("Emergency Lane Monitor") { tick ->
       eventually(tick) { tick ->
         exists(tick.vehicles) { utku ->
           (tick.ego.vehicleType == VehicleType.CAR) &&
@@ -67,16 +78,26 @@ val emergencylanetrigger =
                   (lane_red != lane_orange) &&
                       (abs(lane_red.laneId) == abs(lane_orange.laneId) - 1) &&
                       (abs(lane_orange.laneId) == abs(lane_red.laneId) + 1) &&
-                      freeze(tick) { emergency_lane ->
-                        EMERGENCY_LANE(tick, utku, lane_red, lane_orange) &&
+                      freeze(tick) { start ->
+                        START(tick, utku, lane_red, lane_orange) &&
                             next(tick) { tick ->
                               until(
                                   tick,
-                                  phi1 = { tick ->
-                                    EMERGENCY_LANE(tick, utku, lane_red, lane_orange)
-                                  },
+                                  phi1 = { tick -> START(tick, utku, lane_red, lane_orange) },
                               ) { tick ->
-                                true
+                                freeze(tick) { emergency_lane_ ->
+                                  EMERGENCY_LANE_(tick, utku, lane_red, lane_orange) &&
+                                      next(tick) { tick ->
+                                        until(
+                                            tick,
+                                            phi1 = { tick ->
+                                              EMERGENCY_LANE_(tick, utku, lane_red, lane_orange)
+                                            },
+                                        ) { tick ->
+                                          true
+                                        }
+                                      }
+                                }
                               }
                             }
                       }

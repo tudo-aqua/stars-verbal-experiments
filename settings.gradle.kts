@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The STARS VeRBAL Experiments Authors
+ * Copyright 2026 Anonymous Authors
  * SPDX-License-Identifier: Apache-2.0
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,6 +15,6 @@
  * limitations under the License.
  */
 
-rootProject.name = "stars-verbal-experiments"
+rootProject.name = "stars-anonymized-experiments"
 
 plugins { id("org.gradle.toolchains.foojay-resolver-convention").version("1.0.0") }

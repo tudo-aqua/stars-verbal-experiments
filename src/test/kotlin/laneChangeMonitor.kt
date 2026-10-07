@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The STARS VeRBAL Experiments Authors
+ * Copyright 2026 Anonymous Authors
  * SPDX-License-Identifier: Apache-2.0
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,10 +17,8 @@
 
 @file:Suppress("SimplifyBooleanWithConstants", "USELESS_IS_CHECK", "LocalVariableName", "unused")
 
-package tools.aqua.stars.verbal.experiments.lanechange
-
 /**
- * This file was generated with the MPS language Verbal
+ * This file was generated with the MPS language ANONYMIZED
  *
  * WARNING: Do no change content of this file! All changes will be overwritten on next generation.
  */
@@ -32,7 +30,6 @@ import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
 import tools.aqua.stars.logic.kcmftbl.future.until
 import tools.aqua.stars.logic.kcmftbl.misc.freeze
-import tools.aqua.stars.verbal.experiments.*
 
 private val START: (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_red ->
   // Constraints
@@ -114,7 +111,7 @@ private val TEM: (TickData, Lane, Lane) -> Boolean = { tick, lane_orange, lane_r
 /**
  * Generated Predicate Lane Change Monitor
  *
- * Generated with MPS:VeRBAL
+ * Generated with MPS:ANONYMIZED
  */
 val lanechangemonitor =
     predicate<TickData>("Lane Change Monitor") { tick ->

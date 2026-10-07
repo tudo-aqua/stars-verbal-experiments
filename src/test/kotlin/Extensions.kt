@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The STARS VeRBAL Experiments Authors
+ * Copyright 2026 Anonymous Authors
  * SPDX-License-Identifier: Apache-2.0
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -14,8 +14,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-package tools.aqua.stars.verbal.experiments
 
 import kotlin.math.abs
 import tools.aqua.stars.data.av.dataclasses.Actor

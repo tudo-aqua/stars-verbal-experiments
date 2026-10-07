@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The STARS VeRBAL Experiments Authors
+ * Copyright 2026 Anonymous Authors
  * SPDX-License-Identifier: Apache-2.0
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,11 +17,10 @@
 
 plugins {
   kotlin("jvm") version "2.3.0"
-  application
   id("com.diffplug.spotless") version "8.1.0"
 }
 
-group = "tools.aqua"
+group = "anonymous"
 
 version = "1.0"
 
@@ -36,7 +35,12 @@ dependencies {
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-tasks.test { useJUnitPlatform() }
+tasks.test {
+  useJUnitPlatform()
+  testLogging {
+    events("passed", "skipped", "failed")
+  }
+}
 
 spotless {
   kotlin {
@@ -54,7 +58,5 @@ spotless {
     ktfmt()
   }
 }
-
-application { mainClass.set("tools.aqua.stars.verbal.experiments.ExperimentKt") }
 
 kotlin { jvmToolchain(25) }

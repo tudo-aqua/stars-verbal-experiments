@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The STARS VeRBAL Experiments Authors
+ * Copyright 2026 Anonymous Authors
  * SPDX-License-Identifier: Apache-2.0
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,30 +15,17 @@
  * limitations under the License.
  */
 
-package tools.aqua.stars.verbal.experiments
-
-import kotlin.io.path.Path
+import java.nio.file.Path
+import kotlin.io.path.toPath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import tools.aqua.stars.core.evaluation.Predicate
 import tools.aqua.stars.data.av.dataclasses.TickData
 import tools.aqua.stars.importer.carla.loadTicks
-import tools.aqua.stars.verbal.experiments.emergencylane.emergencylanemonitor
-import tools.aqua.stars.verbal.experiments.emergencylane.emergencylanetrigger
-import tools.aqua.stars.verbal.experiments.gettingovertaken.gettingovertakenmonitor
-import tools.aqua.stars.verbal.experiments.gettingovertaken.gettingovertakentrigger
-import tools.aqua.stars.verbal.experiments.lanechange.*
-import tools.aqua.stars.verbal.experiments.overtakingastruck.overtakingastruckmonitor
-import tools.aqua.stars.verbal.experiments.overtakingastruck.overtakingastrucktrigger
-import tools.aqua.stars.verbal.experiments.overtakingright.overtakingrightmonitor
-import tools.aqua.stars.verbal.experiments.overtakingright.overtakingrighttrigger
-
-/** Directory holding the manually-labeled CARLA recordings. */
-const val INPUT_DIRECTORY = "D:\\github\\aqua\\stars-verbal-experiments\\VeRBAL CARLA recordings"
 
 class Tests {
-  //  // region Lane Change Example
+  // region Lane Change Example
   /** Recording 1: Lane change as expected. Expected: SUCCESS */
   @Test
   fun `test lane change 1`() {
@@ -179,10 +166,10 @@ class Tests {
   @Test
   fun `test Emergency lane 1`() {
     runTest(
-      simulationRun = "emergency_lane_1",
-      trigger = emergencylanetrigger,
-      monitor = emergencylanemonitor,
-      expected = false,
+        simulationRun = "emergency_lane_1",
+        trigger = emergencylanetrigger,
+        monitor = emergencylanemonitor,
+        expected = false,
     )
   }
 
@@ -190,10 +177,10 @@ class Tests {
   @Test
   fun `test Emergency lane 2`() {
     runTest(
-      simulationRun = "emergency_lane_2",
-      trigger = emergencylanetrigger,
-      monitor = emergencylanemonitor,
-      expected = true,
+        simulationRun = "emergency_lane_2",
+        trigger = emergencylanetrigger,
+        monitor = emergencylanemonitor,
+        expected = true,
     )
   }
 
@@ -265,18 +252,20 @@ class Tests {
       expected: Boolean,
   ) =
       loadTicks(
-              mapDataFile = Path("${INPUT_DIRECTORY}/static_data_Town04.zip"),
-              dynamicDataFile =
-                  Path("${INPUT_DIRECTORY}/${simulationRun}/dynamic_data_${simulationRun}.zip"),
+              mapDataFile = resource("static_data_Town04.zip"),
+              dynamicDataFile = resource("${simulationRun}/dynamic_data_${simulationRun}.zip"),
               bufferSize = -1,
           )
           .first()
           .let { tick ->
-            print(
-                "Evaluating $simulationRun with trigger ${trigger.name} and monitor ${monitor.name}. Expected: $expected"
-            )
             assertTrue(trigger.holds(tick), "Trigger did not hold")
             assertEquals(expected, monitor.holds(tick))
           }
+
+  /** Resolves a file in the `recordings` test resources directory. */
+  private fun resource(name: String): Path =
+      checkNotNull(javaClass.getResource("/recordings/$name")) { "Missing test resource: $name" }
+          .toURI()
+          .toPath()
   // endregion
 }

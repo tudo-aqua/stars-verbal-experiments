@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The STARS VeRBAL Experiments Authors
+ * Copyright 2026 Anonymous Authors
  * SPDX-License-Identifier: Apache-2.0
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,10 +17,8 @@
 
 @file:Suppress("SimplifyBooleanWithConstants", "USELESS_IS_CHECK", "LocalVariableName", "unused")
 
-package tools.aqua.stars.verbal.experiments.overtakingright
-
 /**
- * This file was generated with the MPS language Verbal
+ * This file was generated with the MPS language ANONYMIZED
  *
  * WARNING: Do no change content of this file! All changes will be overwritten on next generation.
  */
@@ -32,57 +30,47 @@ import tools.aqua.stars.logic.kcmftbl.future.eventually
 import tools.aqua.stars.logic.kcmftbl.future.next
 import tools.aqua.stars.logic.kcmftbl.future.until
 import tools.aqua.stars.logic.kcmftbl.misc.freeze
-import tools.aqua.stars.verbal.experiments.*
 
-private val START: (TickData, Vehicle, Lane, Lane) -> Boolean =
+private val VEHICLE_LEFT_BEHIND_OF_EGO: (TickData, Vehicle, Lane, Lane) -> Boolean =
     { tick, utku, lane_red, lane_orange ->
       val utku = tick.vehicles.first { it.id == utku.id }
       // Actor Positions
       (tick.ego.lane.laneId == lane_orange.laneId) &&
-          (tick.ego.isRightBehindOf(utku)) &&
           (utku.lane.laneId == lane_red.laneId) &&
-
+          (utku.isLeftBehindOf(tick.ego)) &&
           // Lane Markings
           true
     }
 
-private val NEXT_TO: (TickData, Vehicle, Lane, Lane) -> Boolean =
-    { tick, utku, lane_red, lane_orange ->
-      val utku = tick.vehicles.first { it.id == utku.id }
-      // Constraints
-      utku.effVelocityInKmPH < 60 &&
-          (tick.ego.effVelocityInKmPH < 60) &&
-          ((tick.ego.effVelocityInKmPH - utku.effVelocityInKmPH) <= 20) &&
-          // Actor Positions
-          (tick.ego.lane.laneId == lane_orange.laneId) &&
-          (tick.ego.isRightOf(utku)) &&
-          (utku.lane.laneId == lane_red.laneId) &&
-
-          // Lane Markings
-          true
-    }
-
-private val OVERTAKEN: (TickData, Vehicle, Lane, Lane) -> Boolean =
+private val VEHICLE_LEFT_OF_EGO: (TickData, Vehicle, Lane, Lane) -> Boolean =
     { tick, utku, lane_red, lane_orange ->
       val utku = tick.vehicles.first { it.id == utku.id }
       // Actor Positions
       (tick.ego.lane.laneId == lane_orange.laneId) &&
-          (tick.ego.isRightFrontOf(utku)) &&
           (utku.lane.laneId == lane_red.laneId) &&
-
+          (utku.isLeftOf(tick.ego)) &&
           // Lane Markings
-          (lane_orange.leftLaneMarking?.markingType == LaneMarkingType.Broken) &&
-          (lane_red.rightLaneMarking?.markingType == LaneMarkingType.Broken) &&
+          true
+    }
+
+private val VEHICLE_LEFT_FRONT_OF_EGO: (TickData, Vehicle, Lane, Lane) -> Boolean =
+    { tick, utku, lane_red, lane_orange ->
+      val utku = tick.vehicles.first { it.id == utku.id }
+      // Actor Positions
+      (tick.ego.lane.laneId == lane_orange.laneId) &&
+          (utku.lane.laneId == lane_red.laneId) &&
+          (utku.isLeftFrontOf(tick.ego)) &&
+          // Lane Markings
           true
     }
 
 /**
- * Generated Predicate Overtaking Right Monitor
+ * Generated Predicate Getting Overtaken Trigger
  *
- * Generated with MPS:VeRBAL
+ * Generated with MPS:ANONYMIZED
  */
-val overtakingrightmonitor =
-    predicate<TickData>("Overtaking Right Monitor") { tick ->
+val gettingovertakentrigger =
+    predicate<TickData>("Getting Overtaken Trigger") { tick ->
       eventually(tick) { tick ->
         exists(tick.vehicles) { utku ->
           (tick.ego.vehicleType == VehicleType.CAR) &&
@@ -93,29 +81,41 @@ val overtakingrightmonitor =
                   (lane_red != lane_orange) &&
                       (abs(lane_red.laneId) == abs(lane_orange.laneId) - 1) &&
                       (abs(lane_orange.laneId) == abs(lane_red.laneId) + 1) &&
-                      freeze(tick) { start ->
-                        START(tick, utku, lane_red, lane_orange) &&
+                      freeze(tick) { vehicle_left_behind_of_ego ->
+                        VEHICLE_LEFT_BEHIND_OF_EGO(tick, utku, lane_red, lane_orange) &&
                             next(tick) { tick ->
                               until(
                                   tick,
-                                  phi1 = { tick -> START(tick, utku, lane_red, lane_orange) },
+                                  phi1 = { tick ->
+                                    VEHICLE_LEFT_BEHIND_OF_EGO(tick, utku, lane_red, lane_orange)
+                                  },
                               ) { tick ->
-                                freeze(tick) { next_to ->
-                                  NEXT_TO(tick, utku, lane_red, lane_orange) &&
+                                freeze(tick) { vehicle_left_of_ego ->
+                                  VEHICLE_LEFT_OF_EGO(tick, utku, lane_red, lane_orange) &&
                                       next(tick) { tick ->
                                         until(
                                             tick,
                                             phi1 = { tick ->
-                                              NEXT_TO(tick, utku, lane_red, lane_orange)
+                                              VEHICLE_LEFT_OF_EGO(tick, utku, lane_red, lane_orange)
                                             },
                                         ) { tick ->
-                                          freeze(tick) { overtaken ->
-                                            OVERTAKEN(tick, utku, lane_red, lane_orange) &&
+                                          freeze(tick) { vehicle_left_front_of_ego ->
+                                            VEHICLE_LEFT_FRONT_OF_EGO(
+                                                tick,
+                                                utku,
+                                                lane_red,
+                                                lane_orange,
+                                            ) &&
                                                 next(tick) { tick ->
                                                   until(
                                                       tick,
                                                       phi1 = { tick ->
-                                                        OVERTAKEN(tick, utku, lane_red, lane_orange)
+                                                        VEHICLE_LEFT_FRONT_OF_EGO(
+                                                            tick,
+                                                            utku,
+                                                            lane_red,
+                                                            lane_orange,
+                                                        )
                                                       },
                                                   ) { tick ->
                                                     true
